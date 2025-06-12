@@ -68,4 +68,4 @@ npm run dev
 - Express
 - MongoDB
 - Stripe
-- JWT Authentication 
+- JWT Authentication # equipo3
