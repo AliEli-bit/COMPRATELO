@@ -2,7 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { useProveedores } from "../hooks/useProveedores";
 import { useState } from "react";
-import { Home } from "lucide-react";
+import { Store } from "lucide-react";
+import ProveedorHeader from "../components/layout/ProveedorHeader";
 
 const Proveedores = () => {
   const { proveedores, loading, error } = useProveedores();
@@ -30,55 +31,42 @@ const Proveedores = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50/50">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-sm shadow-sm fixed top-0 left-0 right-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/')}
-              className="p-2 rounded-full hover:bg-orange-100 transition-colors"
-              title="Volver al inicio"
-            >
-              <Home className="w-6 h-6 text-orange-500" />
-            </button>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-              Proveedores
-            </h1>
-          </div>
-        </div>
-      </header>
+      {/* Header mejorado */}
+      <ProveedorHeader title="Tiendas Afiliadas" />
 
       {/* Main Content */}
       <div className="px-4 py-6 mt-16">
         <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
             </div>
           ) : error ? (
             <div className="text-center text-red-500 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm p-8">
               <p className="text-xl mb-4">{error}</p>
-              <Button 
-                onClick={() => window.location.reload()} 
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white"
+              <Button
+                onClick={() => window.location.reload()}
+                className="bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white"
               >
                 Reintentar
               </Button>
             </div>
           ) : proveedores.length === 0 ? (
             <div className="text-center py-12 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm">
-              <p className="text-xl text-gray-600 mb-4">No hay proveedores disponibles</p>
+              <Store className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <p className="text-xl text-gray-600 mb-2">No hay tiendas afiliadas disponibles</p>
+              <p className="text-sm text-gray-500">Pronto agregaremos más tiendas a nuestra plataforma</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {proveedores.map((prov) => (
                 <div
                   key={prov._id}
-                  className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-2xl border border-gray-100 hover:border-orange-300 transition-all duration-300 overflow-hidden group cursor-pointer transform hover:-translate-y-1"
+                  className="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 transition-all duration-300 overflow-hidden group cursor-pointer transform hover:-translate-y-1 focus:outline-none active:outline-none"
                   onClick={() => handleNavigateToProducts(prov)}
                 >
-                  {/* Contenedor de imagen mejorado */}
-                  <div className="relative w-full h-52 overflow-hidden">
+                  {/* Contenedor de imagen mejorado - MÁS COMPACTO */}
+                  <div className="relative w-full h-40 overflow-hidden">
                     {prov.imagenes && prov.imagenes.length > 0 && !imageErrors[prov._id] ? (
                       <>
                         <img
@@ -94,47 +82,45 @@ const Proveedores = () => {
                       </>
                     ) : (
                       /* Placeholder mejorado */
-                      <div className="w-full h-full bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 flex flex-col items-center justify-center text-orange-500 relative">
+                      <div className="w-full h-full bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 flex flex-col items-center justify-center text-gray-500 relative">
                         {/* Patrón de fondo decorativo */}
                         <div className="absolute inset-0 opacity-5">
-                          <div className="absolute top-4 left-4 w-8 h-8 border-2 border-orange-300 rounded-full"></div>
-                          <div className="absolute top-8 right-6 w-4 h-4 bg-orange-200 rounded-full"></div>
-                          <div className="absolute bottom-6 left-8 w-6 h-6 border-2 border-amber-300 rounded-full"></div>
-                          <div className="absolute bottom-4 right-4 w-3 h-3 bg-amber-200 rounded-full"></div>
+                          <div className="absolute top-4 left-4 w-8 h-8 border-2 border-gray-300 rounded-full"></div>
+                          <div className="absolute top-8 right-6 w-4 h-4 bg-gray-200 rounded-full"></div>
+                          <div className="absolute bottom-6 left-8 w-6 h-6 border-2 border-gray-300 rounded-full"></div>
+                          <div className="absolute bottom-4 right-4 w-3 h-3 bg-gray-200 rounded-full"></div>
                         </div>
-                        
+
                         {/* Icono principal */}
                         <div className="relative z-10 flex flex-col items-center">
-                          <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-amber-100 rounded-full flex items-center justify-center mb-3 shadow-sm">
-                            <svg className="w-8 h-8 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
-                            </svg>
+                          <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mb-3 shadow-sm">
+                            <Store className="w-8 h-8 text-gray-400" />
                           </div>
-                          <span className="text-sm font-medium text-orange-600">
+                          <span className="text-sm font-medium text-gray-600">
                             {prov.nombre}
                           </span>
-                          <span className="text-xs text-orange-400 mt-1">
+                          <span className="text-xs text-gray-400 mt-1">
                             Logo no disponible
                           </span>
                         </div>
                       </div>
                     )}
                   </div>
-                  
-                  {/* Contenido de la tarjeta */}
-                  <div className="p-5">
+
+                  {/* Contenido de la tarjeta - MÁS COMPACTO */}
+                  <div className="p-4">
                     {/* Nombre del proveedor */}
-                    <h2 className="text-lg font-bold text-gray-900 text-center mb-2 line-clamp-1">
+                    <h2 className="text-base font-bold text-gray-900 text-center mb-2 line-clamp-1">
                       {prov.nombre}
                     </h2>
-                    
+
                     {/* Tipo de servicio con badge */}
-                    <div className="flex justify-center mb-3">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-orange-100 to-amber-100 text-orange-700 border border-orange-200">
-                        {prov.tipoServicio}
+                    <div className="flex justify-center mb-2">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-gray-100 to-gray-200 text-gray-900 border border-gray-300">
+                        {prov.tipoServicio || 'Tienda afiliada'}
                       </span>
                     </div>
-                    
+
                     {/* Información adicional */}
                     <div className="text-xs text-gray-500 text-center mb-3 space-y-1">
                       {prov.representante?.nombre && (
@@ -154,19 +140,18 @@ const Proveedores = () => {
                         </div>
                       )}
                     </div>
-                    
+
                     {/* Descripción */}
-                    <p className="text-xs text-gray-600 text-center mb-4 line-clamp-2 min-h-[2.5rem]">
-                      {prov.descripcion || 'Proveedor de productos de alta calidad y excelente servicio.'}
+                    <p className="text-xs text-gray-600 text-center mb-3 line-clamp-2 min-h-[2rem]">
+                      {prov.descripcion || 'Tienda afiliada de CrediLink. Productos disponibles con financiamiento flexible.'}
                     </p>
-                    
+
                     {/* Botón de acción mejorado */}
                     <button
-                      className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 shadow-sm ${
-                        prov.estado === 'rechazado'
-                          ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-orange-200 hover:shadow-lg'
-                      }`}
+                      className={`w-full py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 focus:outline-none ${prov.estado === 'rechazado'
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white'
+                        }`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (prov.estado !== 'rechazado') {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, ArrowRight, Loader2, Heart } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/layout/Header";
@@ -21,32 +21,32 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-   
+
     try {
       // Llamada a la API para autenticación
       const response = await api.post('/usuarios/login', {
         email: formData.email,
         password: formData.password
       });
-      
+
       // Guardar el token recibido en localStorage
       const token = response.data.token;
       if (!token) {
         throw new Error('No se recibió un token de autenticación');
       }
-      
+
       localStorage.setItem('token', token);
-      
+
       // Opcional: Guardar información adicional del usuario si la API la proporciona
       if (response.data.user) {
         localStorage.setItem('user', JSON.stringify(response.data.user));
       }
-     
+
       // Redirigir a la página de productos después del login exitoso
       navigate("/proveedores");
     } catch (err) {
       console.error('Error de autenticación:', err);
-      
+
       // Manejo de diferentes tipos de errores
       if (err.response) {
         // Error de respuesta del servidor (status code diferente a 2xx)
@@ -76,12 +76,15 @@ export default function Login() {
         <Card className="w-full max-w-md shadow-xl rounded-2xl border-0 bg-white/80 backdrop-blur-sm">
           <CardHeader className="text-center space-y-4">
             <div className="flex justify-center">
+              <div className="bg-gradient-to-r from-gray-900 to-gray-800 p-3 rounded-xl">
+                <CreditCard className="h-8 w-8 text-white" />
+              </div>
             </div>
             <CardTitle className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-              Bienvenido de nuevo
+              Bienvenido a CrediLink
             </CardTitle>
             <CardDescription className="text-gray-600">
-              Accede a tu cuenta para continuar
+              Accede a tu cuenta para gestionar tus microcréditos y compras
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -97,7 +100,7 @@ export default function Login() {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition shadow-sm"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition shadow-sm"
                     placeholder="ejemplo@correo.com"
                   />
                 </div>
@@ -113,7 +116,7 @@ export default function Login() {
                     required
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition shadow-sm"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition shadow-sm"
                     placeholder="••••••••"
                   />
                 </div>
@@ -123,9 +126,9 @@ export default function Login() {
                   <p className="text-sm text-red-600 text-center">{error}</p>
                 </div>
               )}
-              <Button 
-                type="submit" 
-                className="w-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2" 
+              <Button
+                type="submit"
+                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
                 disabled={loading}
               >
                 {loading ? (
@@ -145,12 +148,15 @@ export default function Login() {
           <CardFooter className="flex flex-col space-y-4 text-center">
             <p className="text-sm text-gray-600">
               ¿No tienes una cuenta?{" "}
-              <Link 
-                to="/register" 
-                className="text-orange-600 hover:text-orange-700 font-medium transition-colors duration-300"
+              <Link
+                to="/register"
+                className="text-gray-900 hover:text-gray-700 font-medium transition-colors duration-300"
               >
                 Regístrate aquí
               </Link>
+            </p>
+            <p className="text-xs text-gray-500">
+              Al iniciar sesión, aceptas nuestros términos y condiciones de uso
             </p>
           </CardFooter>
         </Card>

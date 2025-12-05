@@ -39,11 +39,6 @@ const proveedorSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  fundacion: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Fundacion',
-    required: true
-  },
   imagenes: [{
     url: String,
     public_id: String

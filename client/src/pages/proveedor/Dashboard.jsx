@@ -13,6 +13,9 @@ import {
   MenuItem,
   Button,
   Typography,
+  Avatar,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
 import {
   Inventory as InventoryIcon,
@@ -31,7 +34,9 @@ import { useAuth } from '../../context/AuthContext';
 import ProductosTable from './components/ProductosTable';
 import ProductoForm from './components/ProductoForm';
 import OrdenesView from './components/OrdenesView';
+import PerfilProveedorCompleto from './components/PerfilProveedorCompleto';
 import { useProductos } from './hooks/useProductos';
+import axios from '../../config/axios';
 
 const StatCard = ({ title, value, icon: Icon, color, subtitle }) => (
   <div className={`bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1`}>
@@ -54,19 +59,21 @@ const StatCard = ({ title, value, icon: Icon, color, subtitle }) => (
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [openProductoForm, setOpenProductoForm] = useState(false);
   const [openOrdenesView, setOpenOrdenesView] = useState(false);
+  const [openPerfilDialog, setOpenPerfilDialog] = useState(false);
   const [selectedProducto, setSelectedProducto] = useState(null);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
     severity: 'success',
   });
-  
+
   // Estados para el flujo de creación de productos
   const [productoCreado, setProductoCreado] = useState(null);
   const [imagenFile, setImagenFile] = useState(null);
+  const [proveedor, setProveedor] = useState(null);
 
   const {
     productos,
@@ -83,6 +90,45 @@ const Dashboard = () => {
     console.log('Dashboard Proveedor mounted');
     console.log('Productos:', productos);
   }, [productos]);
+
+  const [categorias, setCategorias] = useState([]);
+
+  useEffect(() => {
+    if (user?.entidadRelacionada) {
+      fetchProveedor();
+      fetchCategorias();
+    }
+  }, [user]);
+
+  const fetchProveedor = async () => {
+    try {
+      const response = await axios.get(`/proveedores/${user.entidadRelacionada}`);
+      setProveedor(response.data);
+    } catch (error) {
+      console.error('Error al cargar proveedor:', error);
+    }
+  };
+
+  const fetchCategorias = async () => {
+    try {
+      const response = await axios.get(`/categorias/proveedor/${user.entidadRelacionada}`);
+      setCategorias(response.data);
+    } catch (error) {
+      console.error('Error al cargar categorías:', error);
+    }
+  };
+
+  const handleAddCategoria = async (categoriaData) => {
+    try {
+      const response = await axios.post(`/categorias/proveedor/${user.entidadRelacionada}`, categoriaData);
+      setCategorias(prev => [...prev, response.data.categoria]);
+      showSnackbar('Categoría creada correctamente');
+      return response.data.categoria;
+    } catch (error) {
+      console.error('Error al crear categoría:', error);
+      throw error;
+    }
+  };
 
   const handleOpenProductoForm = (producto = null) => {
     setSelectedProducto(producto);
@@ -103,7 +149,7 @@ const Dashboard = () => {
     try {
       console.log('Creando producto con datos:', productoData);
       const nuevoProducto = await handleAddProducto(productoData);
-      
+
       // Si hay una imagen, subirla inmediatamente
       if (imagenFile) {
         await handleUploadImagen(nuevoProducto._id, imagenFile);
@@ -111,10 +157,10 @@ const Dashboard = () => {
       } else {
         showSnackbar('Producto creado correctamente');
       }
-      
+
       // Refrescar la lista de productos
       await refreshProductos();
-      
+
       // Cerrar el formulario
       handleCloseProductoForm();
     } catch (error) {
@@ -129,10 +175,10 @@ const Dashboard = () => {
       console.log('Subiendo imagen para producto:', productoId);
       await handleUploadImagen(productoId, imagenFile);
       showSnackbar('Imagen subida correctamente');
-      
+
       // Refrescar la lista de productos para mostrar la imagen actualizada
       await refreshProductos();
-      
+
       // Cerrar el formulario
       handleCloseProductoForm();
     } catch (error) {
@@ -157,7 +203,7 @@ const Dashboard = () => {
       message,
       severity,
     });
-    
+
     // Auto-hide después de 3 segundos
     setTimeout(() => {
       setSnackbar(prev => ({ ...prev, open: false }));
@@ -181,7 +227,7 @@ const Dashboard = () => {
       console.log('Editando producto:', productoId, productoData);
       await handleEditProducto(productoId, productoData);
       showSnackbar('Producto actualizado correctamente');
-      
+
       // Refrescar la lista de productos
       await refreshProductos();
     } catch (error) {
@@ -218,24 +264,60 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-3">
               <InventoryIcon className="h-8 w-8 text-blue-500" />
-              <span className="ml-2 text-xl font-semibold text-gray-900">Dashboard Proveedor</span>
+              <div>
+                <span className="text-xl font-semibold text-gray-900">Dashboard Proveedor</span>
+                <p className="text-xs text-gray-500">{proveedor?.nombre || 'Cargando...'}</p>
+              </div>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center gap-3">
+              <Tooltip title="Mi Perfil">
+                <IconButton
+                  onClick={() => setOpenPerfilDialog(true)}
+                  sx={{
+                    padding: 0,
+                    '&:hover': {
+                      transform: 'scale(1.05)',
+                      transition: 'transform 0.2s'
+                    }
+                  }}
+                >
+                  <Avatar
+                    src={proveedor?.imagenes?.[0]?.url}
+                    alt={proveedor?.nombre || user?.nombre}
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      border: '2px solid #9333ea',
+                      cursor: 'pointer',
+                      bgcolor: '#9333ea'
+                    }}
+                  >
+                    {proveedor?.nombre?.charAt(0) || user?.nombre?.charAt(0) || 'P'}
+                  </Avatar>
+                </IconButton>
+              </Tooltip>
+              <button
+                onClick={() => navigate('/proveedor/wallet')}
+                className="inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all shadow-sm hover:shadow-md"
+              >
+                <MoneyIcon className="w-5 h-5 mr-2" />
+                Mi Wallet
+              </button>
               <button
                 onClick={() => setOpenOrdenesView(true)}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all shadow-sm hover:shadow-md"
               >
                 <ReceiptIcon className="w-5 h-5 mr-2" />
                 Ver Órdenes
               </button>
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-gray-700 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                className="inline-flex items-center px-4 py-2.5 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all shadow-sm hover:shadow-md"
               >
                 <LogoutIcon className="w-5 h-5 mr-2" />
                 Cerrar Sesión
@@ -285,7 +367,7 @@ const Dashboard = () => {
               </button>
             </div>
           </div>
-          
+
           {productos?.length === 0 ? (
             <div className="p-6 text-center text-gray-500">
               No hay productos registrados
@@ -365,6 +447,8 @@ const Dashboard = () => {
         productoCreado={productoCreado}
         imagenFile={imagenFile}
         setImagenFile={setImagenFile}
+        categorias={categorias}
+        onAddCategoria={handleAddCategoria}
       />
 
       {/* Ordenes View Dialog */}
@@ -373,11 +457,20 @@ const Dashboard = () => {
         onClose={() => setOpenOrdenesView(false)}
       />
 
+      {/* Perfil Proveedor Dialog */}
+      <PerfilProveedorCompleto
+        open={openPerfilDialog}
+        onClose={() => {
+          setOpenPerfilDialog(false);
+          fetchProveedor(); // Refrescar datos del proveedor después de cerrar
+        }}
+        proveedorId={user?.entidadRelacionada}
+      />
+
       {/* Snackbar */}
       {snackbar.open && (
-        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 ${
-          snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-        }`}>
+        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 ${snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          }`}>
           <p className="text-sm font-medium">{snackbar.message}</p>
         </div>
       )}

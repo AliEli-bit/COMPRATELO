@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
-body, #root {
+body,
+#root {
   background-color: white;
 }

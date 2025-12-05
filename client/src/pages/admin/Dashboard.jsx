@@ -20,6 +20,7 @@ import {
   Assessment as AssessmentIcon,
   Logout as LogoutIcon,
   Delete as DeleteIcon,
+  AccountBalanceWallet as WalletIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -31,10 +32,8 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [stats, setStats] = useState({
-    totalFundaciones: 0,
     totalProveedores: 0,
     totalUsuarios: 0,
-    newFundaciones: 0,
     newProveedores: 0,
     newUsuarios: 0,
   });
@@ -110,7 +109,7 @@ const Dashboard = () => {
   };
 
   const StatCard = ({ title, value, icon, color, subtitle, onClick }) => (
-    <div 
+    <div
       onClick={onClick}
       className={`bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 ${onClick ? 'cursor-pointer transform hover:-translate-y-1' : ''}`}
     >
@@ -173,14 +172,6 @@ const Dashboard = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
           <StatCard
-            title="Fundaciones"
-            value={stats.totalFundaciones}
-            icon={<BusinessIcon />}
-            color="blue"
-            subtitle={`+${stats.newFundaciones} este mes`}
-            onClick={() => navigate('/admin/fundaciones')}
-          />
-          <StatCard
             title="Proveedores"
             value={stats.totalProveedores}
             icon={<StoreIcon />}
@@ -204,10 +195,11 @@ const Dashboard = () => {
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Acciones Rápidas</h2>
             <nav className="space-y-2">
               {[
-                { label: 'Fundaciones', icon: <BusinessIcon />, color: 'blue', path: '/admin/fundaciones' },
                 { label: 'Proveedores', icon: <StoreIcon />, color: 'green', path: '/admin/proveedores' },
                 { label: 'Usuarios', icon: <PeopleIcon />, color: 'red', path: '/admin/usuarios' },
+                { label: 'Solicitudes', icon: <AssessmentIcon />, color: 'blue', path: '/admin/solicitudes' },
                 { label: 'Reportes', icon: <AssessmentIcon />, color: 'purple', path: '/admin/reportes' },
+                { label: 'Master Wallet', icon: <WalletIcon />, color: 'indigo', path: '/admin/wallet' },
               ].map((action, index) => (
                 <button
                   key={index}
@@ -258,9 +250,8 @@ const Dashboard = () => {
 
       {/* Snackbar */}
       {snackbar.open && (
-        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg ${
-          snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-        }`}>
+        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg ${snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          }`}>
           <p className="text-sm font-medium">{snackbar.message}</p>
         </div>
       )}

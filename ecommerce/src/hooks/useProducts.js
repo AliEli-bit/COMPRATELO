@@ -12,14 +12,9 @@ export const useProducts = (proveedorId = null) => {
   const [selectedCategory, setSelectedCategory] = useState('todos')
   const [priceRange, setPriceRange] = useState('todos')
 
-  const categories = [
-    { id: 'todos', name: 'Todos' },
-    { id: 'materiales', name: 'Materiales' },
-    { id: 'equipos', name: 'Equipos' },
-    { id: 'alimentos', name: 'Alimentos' },
-    { id: 'gaseosas', name: 'Gaseosas' },
-    { id: 'otros', name: 'Otros' }
-  ]
+  const [categories, setCategories] = useState([
+    { id: 'todos', name: 'Todos' }
+  ])
 
   const priceRanges = [
     { id: 'todos', name: 'Todos los precios' },
@@ -30,7 +25,10 @@ export const useProducts = (proveedorId = null) => {
 
   useEffect(() => {
     fetchProducts()
-  }, [proveedorId]) // Añadir proveedorId como dependencia
+    if (proveedorId) {
+      fetchCategories()
+    }
+  }, [proveedorId])
 
   const filteredProducts = products.filter(product => {
     const matchesCategory = selectedCategory === 'todos' || product.category === selectedCategory
@@ -57,6 +55,24 @@ export const useProducts = (proveedorId = null) => {
     return matchesCategory && matchesPrice && matchesProvider
   })
 
+  const fetchCategories = async () => {
+    try {
+      const data = await productService.getCategoriesByProvider(proveedorId)
+      if (data && data.length > 0) {
+        const formattedCategories = [
+          { id: 'todos', name: 'Todos' },
+          ...data.map(cat => ({
+            id: cat.nombre, // Usamos el nombre como ID para coincidir con lo que se guarda en el producto
+            name: cat.nombre.charAt(0).toUpperCase() + cat.nombre.slice(1)
+          }))
+        ]
+        setCategories(formattedCategories)
+      }
+    } catch (error) {
+      console.error("Error al cargar categorías:", error)
+    }
+  }
+
   const fetchProducts = async () => {
     try {
       setLoading(true)
@@ -70,7 +86,7 @@ export const useProducts = (proveedorId = null) => {
       }
 
       console.log("Obteniendo productos de la API...")
-      
+
       // Crear filtros para el servicio
       const filters = {}
       if (proveedorId) {
@@ -120,7 +136,7 @@ export const useProducts = (proveedorId = null) => {
   const handleAddToCart = (product) => {
     // Verificar si el producto ya está en el carrito
     const existingProductIndex = cart.findIndex(item => item.id === product.id);
-    
+
     if (existingProductIndex !== -1) {
       // Si ya existe, incrementar la cantidad
       const updatedCart = [...cart];
@@ -172,8 +188,8 @@ export const useProducts = (proveedorId = null) => {
       return;
     }
 
-    const updatedCart = cart.map(item => 
-      item.id === productId 
+    const updatedCart = cart.map(item =>
+      item.id === productId
         ? { ...item, quantity: newQuantity }
         : item
     );

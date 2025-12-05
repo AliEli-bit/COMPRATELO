@@ -336,6 +336,7 @@ export const CarritoProvider = ({ children }) => {
         success: true,
         clientSecret: response.data.clientSecret,
         ordenId: response.data.ordenId,
+        financiamiento: response.data.financiamiento, // Incluir info de financiamiento
         message: 'Pago creado exitosamente'
       };
     } catch (error) {

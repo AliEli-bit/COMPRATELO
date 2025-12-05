@@ -13,13 +13,17 @@ const usuarioSchema = new mongoose.Schema({
     unique: true,
     lowercase: true
   },
+  telefono: {
+    type: String,
+    trim: true
+  },
   password: {
     type: String,
     required: true
   },
   rol: {
     type: String,
-    enum: ['admin', 'fundacion', 'proveedor', 'usuario'],
+    enum: ['admin', 'proveedor', 'usuario'],
     default: 'usuario'
   },
   entidadRelacionada: {
@@ -28,7 +32,7 @@ const usuarioSchema = new mongoose.Schema({
   },
   rolModel: {
     type: String,
-    enum: ['Fundacion', 'Proveedor']
+    enum: ['Proveedor']
   },
   activo: {
     type: Boolean,
@@ -39,7 +43,7 @@ const usuarioSchema = new mongoose.Schema({
 });
 
 // Hash password antes de guardar
-usuarioSchema.pre('save', async function(next) {
+usuarioSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     next();
   }
@@ -48,7 +52,7 @@ usuarioSchema.pre('save', async function(next) {
 });
 
 // Método para comparar passwords
-usuarioSchema.methods.matchPassword = async function(enteredPassword) {
+usuarioSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

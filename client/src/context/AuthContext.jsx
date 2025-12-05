@@ -13,6 +13,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -48,11 +49,12 @@ export const AuthProvider = ({ children }) => {
       setError(null);
       const response = await axios.post('/api/usuarios/login', { email, password, rol });
       const { token, ...userData } = response.data;
-      
+
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      setToken(token);
       setUser(userData);
-      
+
       return userData;
     } catch (err) {
       setError(err.response?.data?.message || 'Error al iniciar sesión');
@@ -64,6 +66,7 @@ export const AuthProvider = ({ children }) => {
     try {
       localStorage.removeItem('token');
       delete axios.defaults.headers.common['Authorization'];
+      setToken(null);
       setUser(null);
     } catch (err) {
       console.error('Error al cerrar sesión:', err);
@@ -73,6 +76,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    token,
     loading,
     error,
     login,

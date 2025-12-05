@@ -49,24 +49,24 @@ export default function FoundationsSection({ foundations, title = "Fundaciones q
                   
                   <div className="grid grid-cols-2 gap-4 py-4 border-t border-gray-100">
                     <div className="text-center">
-                      <span className="text-2xl font-bold text-orange-600">{foundation.beneficiaries}</span>
+                      <span className="text-2xl font-bold text-blue-600">{foundation.beneficiaries}</span>
                       <p className="text-sm text-gray-500">Beneficiarios</p>
                     </div>
                     <div className="text-center">
-                      <span className="text-2xl font-bold text-orange-600">{foundation.years}</span>
+                      <span className="text-2xl font-bold text-blue-600">{foundation.years}</span>
                       <p className="text-sm text-gray-500">Años de trabajo</p>
                     </div>
                   </div>
                   
                   <div className="flex flex-col gap-2">
-                    <Button variant="outline" className="w-full border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300 transition-all duration-300">
+                    <Button variant="outline" className="w-full border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-300 transition-all duration-300">
                       Conocer más
                     </Button>
                     <a 
                       href={foundation.website} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="text-sm text-center text-gray-500 hover:text-orange-600 transition-colors duration-300"
+                      className="text-sm text-center text-gray-500 hover:text-blue-600 transition-colors duration-300"
                     >
                       Visitar sitio web
                     </a>
@@ -78,7 +78,7 @@ export default function FoundationsSection({ foundations, title = "Fundaciones q
         </div>
         
         <div className="text-center">
-          <Button size="lg" variant="outline" className="border-2 border-orange-200 text-orange-700 hover:bg-orange-50 px-8 py-4 text-lg">
+          <Button size="lg" variant="outline" className="border-2 border-blue-200 text-blue-700 hover:bg-blue-50 px-8 py-4 text-lg">
             Ver todas las fundaciones
           </Button>
         </div>

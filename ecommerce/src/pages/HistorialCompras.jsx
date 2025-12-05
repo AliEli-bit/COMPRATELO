@@ -57,7 +57,7 @@ const HistorialCompras = () => {
   const getStatusIcon = (status) => {
     switch (status) {
       case 'pendiente':
-        return <Clock className="w-5 h-5 text-orange-500" />;
+        return <Clock className="w-5 h-5 text-blue-500" />;
       case 'procesando':
         return <Package className="w-5 h-5 text-blue-500" />;
       case 'enviado':
@@ -90,7 +90,7 @@ const HistorialCompras = () => {
     return (
       <div className="max-w-3xl mx-auto py-10 px-4">
         <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
         </div>
       </div>
     );
@@ -166,7 +166,7 @@ const HistorialCompras = () => {
                 <div className="flex justify-end">
                   <Button
                     onClick={() => setSelectedOrder(compra)}
-                    className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white"
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
                   >
                     Ver Seguimiento
                   </Button>

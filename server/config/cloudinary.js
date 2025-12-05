@@ -8,7 +8,8 @@ cloudinary.config({
   api_secret: 'IYY4WoS_D9T28JzY0CAa7a6L4W4'
 });
 
-const storage = new CloudinaryStorage({
+// Storage para productos
+const productosStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
     folder: 'productos',
@@ -17,6 +18,17 @@ const storage = new CloudinaryStorage({
   }
 });
 
-const upload = multer({ storage: storage });
+// Storage para proveedores (logos/perfiles)
+const proveedoresStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'proveedores',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+    transformation: [{ width: 500, height: 500, crop: 'limit' }]
+  }
+});
 
-export { cloudinary, upload }; 
+const upload = multer({ storage: productosStorage });
+const uploadProveedor = multer({ storage: proveedoresStorage });
+
+export { cloudinary, upload, uploadProveedor }; 

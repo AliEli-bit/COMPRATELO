@@ -70,9 +70,8 @@ export default function ImageCarousel({ images, autoPlay = true, interval = 5000
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                currentIndex === index ? "bg-blue-900" : "bg-white/50"
-              }`}
+              className={`h-2.5 w-2.5 rounded-full transition-colors ${currentIndex === index ? "bg-blue-900" : "bg-white/50"
+                }`}
               aria-label={`Ir a la imagen ${index + 1}`}
             />
           ))}

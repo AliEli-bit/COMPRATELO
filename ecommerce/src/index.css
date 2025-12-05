@@ -1,6 +1,65 @@
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 
+/* Variables de tema CrediLink */
+:root {
+    --credilink-primary: #111827;
+    /* gray-900 - Negro principal */
+    --credilink-primary-dark: #030712;
+    /* gray-950 - Negro más oscuro */
+    --credilink-primary-light: #1F2937;
+    /* gray-800 - Gris oscuro */
+    --credilink-secondary: #6B7280;
+    /* gray-500 - Gris medio */
+    --credilink-accent: #9CA3AF;
+    /* gray-400 - Gris claro para texto secundario */
+    --credilink-background: #F9FAFB;
+    /* gray-50 - Fondo claro */
+    --credilink-border: #E5E7EB;
+    /* gray-200 - Bordes */
+}
+
+/* Estilos base */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+}
+
 .leaflet-routing-container {
     display: none;
+}
+
+/* Animación slide-up para transiciones del teléfono */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slideUp {
+    animation: slideUp 0.4s ease-out forwards;
+}
+
+/* Estilos para inputs con mejor UX */
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+}
+
+/* Smooth scroll para toda la página */
+html {
+    scroll-behavior: smooth;
 }

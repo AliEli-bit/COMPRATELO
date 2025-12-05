@@ -49,7 +49,7 @@ const Login = () => {
       const from = location.state?.from?.pathname || 
         (user.rol === 'admin' ? '/admin/dashboard' : 
          user.rol === 'proveedor' ? '/proveedor/dashboard' : 
-         '/fundacion/dashboard');
+         '/admin/dashboard');
       navigate(from, { replace: true });
     } catch (error) {
       console.error('Login error:', error);
@@ -108,7 +108,6 @@ const Login = () => {
                 >
                   <option value="">Selecciona un tipo</option>
                   <option value="admin">Administrador del sistema</option>
-                  <option value="fundacion">Fundación benéfica</option>
                   <option value="proveedor">Proveedor</option>
                 </select>
                 {fieldErrors.rol && (

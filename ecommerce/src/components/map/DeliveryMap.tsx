@@ -21,7 +21,7 @@ const createTruckIcon = () => {
   // Create a div element for the custom icon
   const iconHtml = document.createElement('div');
   iconHtml.className = 'truck-icon';
-  iconHtml.style.backgroundColor = '#f97316'; // Orange background
+  iconHtml.style.backgroundColor = '#2563eb'; // Blue background (CrediLink)
   iconHtml.style.color = 'white';
   iconHtml.style.borderRadius = '50%';
   iconHtml.style.width = '32px';

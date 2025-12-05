@@ -20,7 +20,7 @@ export const registrarUsuario = async (req, res) => {
       password,
       rol,
       entidadRelacionada,
-      rolModel: rol === 'fundacion' ? 'Fundacion' : rol === 'proveedor' ? 'Proveedor' : null
+      rolModel: rol === 'proveedor' ? 'Proveedor' : null
     });
 
     // Generar token JWT
@@ -175,7 +175,7 @@ export const obtenerUsuarios = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
+ //ali eli gay
 export const actualizarUsuario = async (req, res) => {
   try {
     const { id } = req.params;

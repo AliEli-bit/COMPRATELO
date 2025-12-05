@@ -65,7 +65,7 @@ const EnviosTable = ({
         <TableHead className="bg-gray-50">
           <TableRow>
             <TableCell>ID Envío</TableCell>
-            <TableCell>Fundación</TableCell>
+            <TableCell>Cliente</TableCell>
             <TableCell>Productos</TableCell>
             <TableCell>Fecha Envío</TableCell>
             <TableCell>Fecha Entrega</TableCell>
@@ -77,7 +77,7 @@ const EnviosTable = ({
           {envios.map((envio) => (
             <TableRow key={envio._id} hover>
               <TableCell>{envio._id.slice(-6)}</TableCell>
-              <TableCell>{envio.fundacion?.nombre || 'N/A'}</TableCell>
+              <TableCell>{envio.usuario?.nombre || envio.datosContacto?.nombre || 'N/A'}</TableCell>
               <TableCell>
                 {envio.productos?.map((producto) => (
                   <Chip

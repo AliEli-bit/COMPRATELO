@@ -3,13 +3,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { X, Package, Clock, Truck, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import DeliverySimulation from '../map/DeliverySimulation';
 
-const OrderTracking = ({ 
-  orderId, 
-  orderDetails: initialOrderDetails, 
-  onClose, 
-  error: initialError, 
-  isLoading: initialLoading, 
-  onRetry 
+const OrderTracking = ({
+  orderId,
+  orderDetails: initialOrderDetails,
+  onClose,
+  error: initialError,
+  isLoading: initialLoading,
+  onRetry
 }) => {
   const [orderDetails, setOrderDetails] = useState(initialOrderDetails);
   const [error, setError] = useState(initialError);
@@ -45,12 +45,12 @@ const OrderTracking = ({
 
   const fetchOrderDetails = useCallback(async (showLoading = true) => {
     if (!orderId) return;
-    
+
     if (showLoading) {
       setIsLoading(true);
     }
     setError(null);
-    
+
     try {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -58,10 +58,10 @@ const OrderTracking = ({
       }
 
       console.log('Fetching order details for:', orderId);
-      
+
       const response = await fetch(`/api/ordenes/${orderId}`, {
         method: 'GET',
-        headers: { 
+        headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
           'Accept': 'application/json'
@@ -71,7 +71,7 @@ const OrderTracking = ({
       if (!response.ok) {
         let errorMessage;
         const contentType = response.headers.get('content-type');
-        
+
         if (contentType && contentType.includes('application/json')) {
           const errorData = await response.json();
           errorMessage = errorData.message || `Error HTTP ${response.status}`;
@@ -79,7 +79,7 @@ const OrderTracking = ({
           const errorText = await response.text();
           errorMessage = `Error HTTP ${response.status}: ${errorText || 'Respuesta no válida del servidor'}`;
         }
-        
+
         throw new Error(errorMessage);
       }
 
@@ -92,15 +92,15 @@ const OrderTracking = ({
 
       const data = await response.json();
       console.log('Order details received:', data);
-      
+
       setOrderDetails(data.data || data);
       setLastUpdated(new Date());
       setError(null);
-      
+
     } catch (err) {
       console.error('Error fetching order details:', err);
       setError(err.message);
-      
+
       if (err.message.includes('401') || err.message.includes('iniciado sesión')) {
         localStorage.removeItem('token');
       }
@@ -158,8 +158,8 @@ const OrderTracking = ({
   };
 
   const StatusIcon = ({ status, isActive, isCompleted }) => {
-    const iconClass = `w-6 h-6 ${isCompleted ? 'text-green-600' : isActive ? 'text-orange-600' : 'text-gray-400'}`;
-    
+    const iconClass = `w-6 h-6 ${isCompleted ? 'text-green-600' : isActive ? 'text-gray-900' : 'text-gray-400'}`;
+
     switch (status) {
       case 'pendiente':
         return <Clock className={iconClass} />;
@@ -259,7 +259,7 @@ const OrderTracking = ({
           {/* Loading State */}
           {isLoading && !orderDetails && (
             <div className="flex justify-center items-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-900"></div>
               <span className="ml-3 text-gray-600">Cargando información del pedido...</span>
             </div>
           )}
@@ -273,10 +273,10 @@ const OrderTracking = ({
               </div>
               <div>
                 <h3 className="text-sm font-medium text-gray-500">Estado actual:</h3>
-                <p className="text-lg font-semibold text-orange-600 capitalize">{currentStatus}</p>
+                <p className="text-lg font-semibold text-gray-900 capitalize">{currentStatus}</p>
               </div>
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               {orderDetails?.updatedAt && (
                 <div>
@@ -300,60 +300,70 @@ const OrderTracking = ({
               {trackingSteps.map((step, index) => {
                 const isActive = index === currentStep;
                 const isCompleted = index < currentStep;
-                
+
                 return (
                   <div
                     key={step.status}
-                    className={`flex items-start gap-4 p-4 rounded-xl transition-all ${
-                      isActive 
-                        ? 'bg-orange-50 border border-orange-200' 
-                        : isCompleted 
+                    className={`flex items-start gap-4 p-4 rounded-xl transition-all ${isActive
+                      ? 'bg-gray-100 border border-gray-300'
+                      : isCompleted
                         ? 'bg-green-50 border border-green-200'
                         : 'bg-gray-50 border border-gray-200'
-                    }`}
+                      }`}
                   >
-                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                      isCompleted 
-                        ? 'bg-green-600' 
-                        : isActive 
-                        ? 'bg-orange-600' 
+                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${isCompleted
+                      ? 'bg-green-600'
+                      : isActive
+                        ? 'bg-gray-900'
                         : 'bg-gray-300'
-                    }`}>
+                      }`}>
                       {isCompleted ? (
                         <CheckCircle className="w-5 h-5 text-white" />
                       ) : (
-                        <StatusIcon 
-                          status={step.status} 
-                          isActive={isActive} 
-                          isCompleted={isCompleted} 
+                        <StatusIcon
+                          status={step.status}
+                          isActive={isActive}
+                          isCompleted={isCompleted}
                         />
                       )}
                     </div>
-                    
+
                     <div className="flex-1">
-                      <h4 className={`font-semibold ${
-                        isActive 
-                          ? 'text-orange-800' 
-                          : isCompleted 
+                      <h4 className={`font-semibold ${isActive
+                        ? 'text-gray-900'
+                        : isCompleted
                           ? 'text-green-800'
                           : 'text-gray-600'
-                      }`}>
+                        }`}>
                         {step.title}
                         {isActive && <span className="ml-2 text-sm">(Actual)</span>}
                       </h4>
-                      <p className={`text-sm ${
-                        isActive 
-                          ? 'text-orange-700' 
-                          : isCompleted 
+                      <p className={`text-sm ${isActive
+                        ? 'text-gray-700'
+                        : isCompleted
                           ? 'text-green-700'
                           : 'text-gray-500'
-                      }`}>
+                        }`}>
                         {step.description}
                       </p>
                       {/* Mostrar el tracking solo cuando el estado es 'enviado' y es el paso activo */}
                       {step.status === 'enviado' && isActive && (
                         <div className="mt-4">
-                          <DeliverySimulation />
+                          <DeliverySimulation
+                            destinationCoords={
+                              orderDetails?.direccionEnvio?.coordenadas?.coordinates
+                                ? [
+                                  orderDetails.direccionEnvio.coordenadas.coordinates[0],
+                                  orderDetails.direccionEnvio.coordenadas.coordinates[1]
+                                ]
+                                : undefined
+                            }
+                            orderId={orderId}
+                            onDeliveryComplete={() => {
+                              // Refrescar datos de la orden cuando se complete la entrega
+                              fetchOrderDetails(false);
+                            }}
+                          />
                         </div>
                       )}
                     </div>
@@ -386,7 +396,7 @@ const OrderTracking = ({
                     <p className="text-gray-900">{orderDetails.direccionEnvio.codigoPostal}</p>
                   </div>
                 </div>
-                
+
                 <div className="pt-2 border-t border-gray-200">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -442,7 +452,7 @@ const OrderTracking = ({
             </button>
             <button
               onClick={onClose}
-              className="flex-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white py-3 px-4 rounded-xl font-semibold transition-all duration-300"
+              className="flex-1 bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white py-3 px-4 rounded-xl font-semibold transition-all duration-300"
             >
               Cerrar Seguimiento
             </button>

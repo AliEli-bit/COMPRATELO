@@ -14,7 +14,7 @@ const productService = {
   getAllProducts: async (filters = {}) => {
     try {
       const token = localStorage.getItem('token');
-      
+
       // Construir parámetros de consulta
       const params = {};
       if (filters.category) params.categoria = filters.category;
@@ -29,7 +29,7 @@ const productService = {
         },
         params
       });
-      
+
       return response.data;
     } catch (error) {
       console.error('Error al obtener productos:', error);
@@ -46,7 +46,7 @@ const productService = {
   getProductsByProvider: async (proveedorId, filters = {}) => {
     try {
       const token = localStorage.getItem('token');
-      
+
       const params = {
         proveedor: proveedorId,
         ...filters
@@ -60,7 +60,7 @@ const productService = {
         },
         params
       });
-      
+
       return response.data;
     } catch (error) {
       console.error(`Error al obtener productos del proveedor ${proveedorId}:`, error);
@@ -148,6 +148,27 @@ const productService = {
     } catch (error) {
       console.error(`Error al eliminar producto con ID ${productId}:`, error);
       throw error;
+    }
+  },
+
+  /**
+   * Obtiene las categorías de un proveedor
+   * @param {string} proveedorId - ID del proveedor
+   * @returns {Promise<Array>} Lista de categorías
+   */
+  getCategoriesByProvider: async (proveedorId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API_URL}/categorias/proveedor/${proveedorId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      return response.data;
+    } catch (error) {
+      console.error(`Error al obtener categorías del proveedor ${proveedorId}:`, error);
+      // Retornar array vacío en caso de error para no romper la UI
+      return [];
     }
   }
 };

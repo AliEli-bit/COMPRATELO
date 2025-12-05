@@ -43,7 +43,7 @@ export default function DeliveryPage() {
               </p>
               <button
                 onClick={() => navigate('/products')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl transition-all duration-300"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl transition-all duration-300"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Volver a Productos</span>

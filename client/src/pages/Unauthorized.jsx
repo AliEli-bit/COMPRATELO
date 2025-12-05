@@ -16,7 +16,7 @@ const Unauthorized = () => {
 
   const handleNavigate = () => {
     if (user) {
-      navigate(user.rol === 'admin' ? '/admin/dashboard' : '/fundacion/dashboard');
+      navigate(user.rol === 'admin' ? '/admin/dashboard' : user.rol === 'proveedor' ? '/proveedor/dashboard' : '/admin/dashboard');
     } else {
       navigate('/login');
     }

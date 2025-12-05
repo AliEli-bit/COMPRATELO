@@ -52,7 +52,7 @@ import { useNavigate } from 'react-router-dom';
 const API_URL = '/api';
 
 const StatCard = ({ title, value, icon: Icon, color, subtitle }) => (
-  <div 
+  <div
     className={`bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1`}
   >
     <div className="flex justify-between items-start">
@@ -74,7 +74,6 @@ const StatCard = ({ title, value, icon: Icon, color, subtitle }) => (
 
 const Proveedores = () => {
   const [proveedores, setProveedores] = useState([]);
-  const [fundaciones, setFundaciones] = useState([]);
   const [openDialog, setOpenDialog] = useState(false);
   const [openProductDialog, setOpenProductDialog] = useState(false);
   const [selectedProveedor, setSelectedProveedor] = useState(null);
@@ -89,8 +88,7 @@ const Proveedores = () => {
       nombre: '',
       ci: ''
     },
-    tipoServicio: '',
-    fundacion: null
+    tipoServicio: ''
   });
   const [productoForm, setProductoForm] = useState({
     nombre: '',
@@ -112,7 +110,6 @@ const Proveedores = () => {
 
   useEffect(() => {
     fetchProveedores();
-    fetchFundaciones();
   }, []);
 
   const fetchProveedores = async () => {
@@ -130,15 +127,6 @@ const Proveedores = () => {
     }
   };
 
-  const fetchFundaciones = async () => {
-    try {
-      const response = await axios.get('/fundaciones');
-      setFundaciones(response.data);
-    } catch (error) {
-      console.error('Error al cargar fundaciones:', error);
-      showSnackbar('Error al cargar las fundaciones', 'error');
-    }
-  };
 
   const handleOpenDialog = (proveedor = null) => {
     if (proveedor) {
@@ -156,8 +144,7 @@ const Proveedores = () => {
           nombre: '',
           ci: ''
         },
-        tipoServicio: '',
-        fundacion: null
+        tipoServicio: ''
       });
       setSelectedProveedor(null);
     }
@@ -226,17 +213,7 @@ const Proveedores = () => {
         await axios.put(`/proveedores/${selectedProveedor._id}`, formData);
         showSnackbar('Proveedor actualizado correctamente');
       } else {
-        if (!formData.fundacion) {
-          showSnackbar('Debe seleccionar una fundación', 'error');
-          return;
-        }
-
-        const proveedorData = {
-          ...formData,
-          fundacion: formData.fundacion
-        };
-
-        await axios.post('/proveedores', proveedorData);
+        await axios.post('/proveedores', formData);
         showSnackbar('Proveedor creado correctamente');
       }
       handleCloseDialog();
@@ -365,13 +342,6 @@ const Proveedores = () => {
             subtitle="Proveedores registrados"
           />
           <StatCard
-            title="Fundaciones"
-            value={new Set(proveedores.map(p => p.fundacion?._id)).size}
-            icon={LocationIcon}
-            color="green"
-            subtitle="Fundaciones asociadas"
-          />
-          <StatCard
             title="Productos"
             value={proveedores.reduce((acc, p) => acc + (p.productos?.length || 0), 0)}
             icon={InventoryIcon}
@@ -407,7 +377,6 @@ const Proveedores = () => {
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIT</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fundación</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contacto</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Productos</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
@@ -416,26 +385,27 @@ const Proveedores = () => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {proveedores.map((proveedor) => (
                     <React.Fragment key={proveedor._id}>
-                      <tr 
+                      <tr
                         className="hover:bg-gray-50 cursor-pointer"
                         onClick={() => toggleRow(proveedor._id)}
                       >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
-                            <BusinessIcon className="w-5 h-5 text-blue-600 mr-2" />
+                            {proveedor.imagenes && proveedor.imagenes.length > 0 ? (
+                              <img
+                                src={proveedor.imagenes[0].url}
+                                alt={proveedor.nombre}
+                                className="w-10 h-10 rounded-full object-cover mr-3"
+                              />
+                            ) : (
+                              <BusinessIcon className="w-5 h-5 text-blue-600 mr-2" />
+                            )}
                             <span className="text-sm font-medium text-gray-900">{proveedor.nombre}</span>
                             {expandedRows[proveedor._id] ? <ExpandLessIcon className="ml-2" /> : <ExpandMoreIcon className="ml-2" />}
                           </div>
                         </td>
                         <td className="px-6 py-4">
                           <span className="text-sm text-gray-500">{proveedor.nit}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            proveedor.fundacion ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
-                          }`}>
-                            {proveedor.fundacion?.nombre || 'Sin fundación'}
-                          </span>
                         </td>
                         <td className="px-6 py-4">
                           <div className="space-y-1">
@@ -494,7 +464,7 @@ const Proveedores = () => {
                               {proveedor.productos?.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                   {proveedor.productos.map((producto) => (
-                                    <div 
+                                    <div
                                       key={producto._id}
                                       className="bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow duration-200"
                                     >
@@ -554,8 +524,8 @@ const Proveedores = () => {
       </main>
 
       {/* Dialog Proveedor */}
-      <Dialog 
-        open={openDialog} 
+      <Dialog
+        open={openDialog}
         onClose={handleCloseDialog}
         maxWidth="md"
         fullWidth
@@ -650,21 +620,6 @@ const Proveedores = () => {
                 <MenuItem value="otros">Otros</MenuItem>
               </Select>
             </FormControl>
-            <FormControl fullWidth required>
-              <InputLabel>Fundación</InputLabel>
-              <Select
-                name="fundacion"
-                value={formData.fundacion}
-                onChange={handleInputChange}
-                label="Fundación"
-              >
-                {fundaciones.map((fundacion) => (
-                  <MenuItem key={fundacion._id} value={fundacion._id}>
-                    {fundacion.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
           </div>
         </DialogContent>
         <DialogActions className="px-6 py-4 border-t border-gray-200">
@@ -684,8 +639,8 @@ const Proveedores = () => {
       </Dialog>
 
       {/* Dialog Producto */}
-      <Dialog 
-        open={openProductDialog} 
+      <Dialog
+        open={openProductDialog}
         onClose={handleCloseProductDialog}
         maxWidth="sm"
         fullWidth
@@ -783,9 +738,8 @@ const Proveedores = () => {
 
       {/* Snackbar */}
       {snackbar.open && (
-        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg ${
-          snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-        }`}>
+        <div className={`fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg ${snackbar.severity === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          }`}>
           <p className="text-sm font-medium">{snackbar.message}</p>
         </div>
       )}

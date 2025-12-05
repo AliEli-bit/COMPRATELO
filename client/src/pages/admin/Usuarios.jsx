@@ -164,8 +164,6 @@ const Usuarios = () => {
         return <AdminIcon />;
       case 'proveedor':
         return <StoreIcon />;
-      case 'fundacion':
-        return <FoundationIcon />;
       default:
         return <PersonIcon />;
     }
@@ -177,8 +175,6 @@ const Usuarios = () => {
         return theme.palette.primary.main;
       case 'proveedor':
         return theme.palette.secondary.main;
-      case 'fundacion':
-        return theme.palette.success.main;
       default:
         return theme.palette.grey[600];
     }
@@ -431,7 +427,6 @@ const Usuarios = () => {
                       <MenuItem value="usuario">Usuario</MenuItem>
                       <MenuItem value="admin">Administrador</MenuItem>
                       <MenuItem value="proveedor">Proveedor</MenuItem>
-                      <MenuItem value="fundacion">Fundación</MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>

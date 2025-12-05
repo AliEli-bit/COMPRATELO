@@ -8,12 +8,15 @@ import PrivateRoute from './components/auth/PrivateRoute';
 import Login from './pages/Login';
 import Unauthorized from './pages/Unauthorized';
 import AdminDashboard from './pages/admin/Dashboard';
-import FundacionDashboard from './pages/fundacion/Dashboard';
+// import FundacionDashboard from './pages/fundacion/Dashboard'; // Comentado - ya no se usa fundaciones
 import ProveedorDashboard from './pages/proveedor/Dashboard';
+import ProveedorWallet from './pages/proveedor/ProveedorWallet';
 import Proveedores from './pages/admin/Proveedores';
-import Fundaciones from './pages/admin/Fundaciones';
+// import Fundaciones from './pages/admin/Fundaciones'; // Comentado - ya no se usa fundaciones
 import Reportes from './pages/admin/Reportes';
 import Usuarios from './pages/admin/Usuarios';
+import Solicitudes from './pages/admin/Solicitudes';
+import AdminWallet from './pages/admin/AdminWallet';
 
 // Tema personalizado
 const theme = createTheme({
@@ -69,16 +72,18 @@ const App = () => {
                   <Routes>
                     <Route path="dashboard" element={<AdminDashboard />} />
                     <Route path="proveedores" element={<Proveedores />} />
-                    <Route path="fundaciones" element={<Fundaciones />} />
+                    {/* <Route path="fundaciones" element={<Fundaciones />} /> Comentado - ya no se usa fundaciones */}
                     <Route path="reportes" element={<Reportes />} />
                     <Route path="usuarios" element={<Usuarios />} />
+                    <Route path="solicitudes" element={<Solicitudes />} />
+                    <Route path="wallet" element={<AdminWallet />} />
                   </Routes>
                 </PrivateRoute>
               }
             />
 
-            {/* Rutas protegidas - Fundación */}
-            <Route
+            {/* Rutas protegidas - Fundación - Comentado - ya no se usa fundaciones */}
+            {/* <Route
               path="/fundacion/*"
               element={
                 <PrivateRoute allowedRoles={['fundacion']}>
@@ -88,7 +93,7 @@ const App = () => {
                   </Routes>
                 </PrivateRoute>
               }
-            />
+            /> */}
 
             {/* Rutas protegidas - Proveedor */}
             <Route
@@ -97,6 +102,7 @@ const App = () => {
                 <PrivateRoute allowedRoles={['proveedor']}>
                   <Routes>
                     <Route path="dashboard" element={<ProveedorDashboard />} />
+                    <Route path="wallet" element={<ProveedorWallet />} />
                     <Route path="*" element={<Navigate to="/proveedor/dashboard" replace />} />
                   </Routes>
                 </PrivateRoute>

@@ -3,11 +3,18 @@ import Home from "@/components/Home";
 import Login from "@/components/auth/Login";
 import Register from "@/components/auth/Register";
 import Products from "@/pages/Products";
+
 import DeliveryPage from "@/pages/delivery";
 import DeliverySimulation from "@/pages/delivery/DeliverySimulation";
 import HistorialCompras from "@/pages/HistorialCompras";
 import { CarritoProvider } from "@/context/CarritoContext";
 import Proveedores from "@/pages/Proveedores";
+import SolicitudCredito from "@/pages/SolicitudCredito";
+import ProcessingSolicitud from "@/pages/ProcessingSolicitud";
+import MiWallet from "@/pages/MiWallet";
+import MisPedidos from "@/pages/MisPedidos";
+import MisPlanesPago from "@/pages/MisPlanesPago";
+import PrivateRoute from "@/components/auth/PrivateRoute";
 // import CarritoMejorado from "@/components/carrito/CarritoMejorado"; // Eliminar importación
 
 function App() {
@@ -19,7 +26,34 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/products" element={<Products />} />
+
           <Route path="/proveedores" element={<Proveedores />} />
+          <Route path="/solicitud-credito" element={<SolicitudCredito />} />
+          <Route path="/procesando-solicitud/:id" element={<ProcessingSolicitud />} />
+          <Route
+            path="/mi-wallet"
+            element={
+              <PrivateRoute>
+                <MiWallet />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/mis-pedidos"
+            element={
+              <PrivateRoute>
+                <MisPedidos />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/mis-planes-pago"
+            element={
+              <PrivateRoute>
+                <MisPlanesPago />
+              </PrivateRoute>
+            }
+          />
           <Route path="/delivery" element={<DeliveryPage />} />
           <Route path="/delivery-simulation" element={<DeliverySimulation />} />
           <Route path="/historial-compras" element={<HistorialCompras />} />

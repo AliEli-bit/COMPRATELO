@@ -1,5 +1,4 @@
 import Proveedor from '../models/Proveedor.model.js';
-import Fundacion from '../models/Fundacion.model.js';
 import Usuario from '../models/Usuario.model.js';
 import { cloudinary } from '../config/cloudinary.js';
 
@@ -14,8 +13,7 @@ export const crearProveedor = async (req, res) => {
       email,
       password,
       representante,
-      tipoServicio,
-      fundacion
+      tipoServicio
     } = req.body;
 
     // Verificar campos requeridos
@@ -29,8 +27,7 @@ export const crearProveedor = async (req, res) => {
       representante: !representante,
       'representante.nombre': !representante?.nombre || representante.nombre.trim() === '',
       'representante.ci': !representante?.ci || representante.ci.trim() === '',
-      tipoServicio: !tipoServicio || tipoServicio.trim() === '',
-      fundacion: !fundacion
+      tipoServicio: !tipoServicio || tipoServicio.trim() === ''
     };
 
     const hayCamposFaltantes = Object.values(camposFaltantes).some(faltante => faltante);
@@ -49,7 +46,6 @@ export const crearProveedor = async (req, res) => {
             case 'representante.nombre': return 'Nombre del representante';
             case 'representante.ci': return 'CI del representante';
             case 'tipoServicio': return 'Tipo de servicio';
-            case 'fundacion': return 'Fundación';
             default: return campo;
           }
         });
@@ -59,12 +55,6 @@ export const crearProveedor = async (req, res) => {
         camposFaltantes,
         detalles: camposFaltantesLista
       });
-    }
-
-    // Verificar si la fundación existe
-    const fundacionExiste = await Fundacion.findById(fundacion);
-    if (!fundacionExiste) {
-      return res.status(400).json({ message: 'La fundación no existe' });
     }
 
     // Verificar si ya existe un proveedor con el mismo email o NIT
@@ -94,7 +84,6 @@ export const crearProveedor = async (req, res) => {
       email,
       representante,
       tipoServicio,
-      fundacion,
       estado: 'pendiente'
     });
 
@@ -132,19 +121,7 @@ export const obtenerProveedores = async (req, res) => {
       return res.status(401).json({ message: 'Usuario no autenticado' });
     }
 
-    let query = {};
-    
-    // Si el usuario es una fundación, solo mostrar sus proveedores
-    if (req.user.rol === 'fundacion') {
-      const fundacion = req.user.entidadRelacionada;
-      if (!fundacion) {
-        return res.status(400).json({ message: 'Usuario no tiene una fundación asociada' });
-      }
-      query.fundacion = fundacion;
-    }
-
-    const proveedores = await Proveedor.find(query)
-      .populate('fundacion', 'nombre')
+    const proveedores = await Proveedor.find({})
       .populate('productos')
       .sort({ createdAt: -1 });
     

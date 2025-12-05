@@ -32,14 +32,6 @@ export const isProveedor = (req, res, next) => {
   }
 };
 
-export const isFundacion = (req, res, next) => {
-  if (req.user && req.user.rol === 'fundacion') {
-    next();
-  } else {
-    res.status(403).json({ message: 'Acceso denegado. Se requiere rol de fundación.' });
-  }
-};
-
 export const isAdmin = (req, res, next) => {
   if (req.user && req.user.rol === 'admin') {
     next();

@@ -28,7 +28,7 @@ const productoSchema = new mongoose.Schema({
   categoria: {
     type: String,
     required: true,
-    enum: ['materiales', 'equipos','alimentos','gaseosas', 'otros']
+    trim: true
   },
   imagenes: [{
     url: String,
@@ -37,11 +37,6 @@ const productoSchema = new mongoose.Schema({
   proveedor: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Proveedor',
-    required: true
-  },
-  fundacion: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Fundacion',
     required: true
   },
   estado: {
@@ -57,7 +52,6 @@ const productoSchema = new mongoose.Schema({
 productoSchema.index({ nombre: 1 });
 productoSchema.index({ categoria: 1 });
 productoSchema.index({ proveedor: 1 });
-productoSchema.index({ fundacion: 1 });
 
 const Producto = mongoose.models.Producto || mongoose.model('Producto', productoSchema);
 

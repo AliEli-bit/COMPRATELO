@@ -60,6 +60,62 @@ const ordenSchema = new mongoose.Schema({
     required: true,
     min: 0
   },
+  // Campos de monetización - Comisión de CrediLink a las tiendas
+  commission_rate: {
+    type: Number,
+    default: 0.05, // 5% por defecto
+    min: 0,
+    max: 1
+  },
+  platform_fee: {
+    type: Number,
+    default: 0,
+    min: 0,
+    comment: 'Comisión de CrediLink (ganancia de la plataforma)'
+  },
+  store_payout: {
+    type: Number,
+    default: 0,
+    min: 0,
+    comment: 'Pago neto que recibe la tienda (total - platform_fee)'
+  },
+  // Campos de financiamiento
+  financiamiento: {
+    activo: {
+      type: Boolean,
+      default: false,
+      comment: 'Indica si la orden utiliza financiamiento de CrediLink'
+    },
+    tasa_pago_inicial: {
+      type: Number,
+      default: 0.30, // 30% por defecto
+      min: 0,
+      max: 1,
+      comment: 'Porcentaje del total que paga el usuario inicialmente'
+    },
+    pago_inicial: {
+      type: Number,
+      default: 0,
+      min: 0,
+      comment: 'Monto que paga el usuario inicialmente (30%)'
+    },
+    pago_inicial_pagado: {
+      type: Boolean,
+      default: false,
+      comment: 'Indica si el pago inicial del 30% ya fue procesado'
+    },
+    monto_financiado: {
+      type: Number,
+      default: 0,
+      min: 0,
+      comment: 'Monto financiado por CrediLink (70%) que se descuenta de la wallet'
+    },
+    monto_financiado_descontado: {
+      type: Boolean,
+      default: false,
+      comment: 'Indica si el 70% ya fue descontado de la wallet del usuario'
+    }
+  },
   direccionEnvio: {
     calle: String,
     ciudad: String,

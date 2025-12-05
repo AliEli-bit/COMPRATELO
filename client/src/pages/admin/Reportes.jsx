@@ -98,7 +98,6 @@ const Reportes = () => {
                       onChange={handleReportTypeChange}
                     >
                       <MenuItem value="general">General</MenuItem>
-                      <MenuItem value="fundaciones">Fundaciones</MenuItem>
                       <MenuItem value="proyectos">Proyectos</MenuItem>
                       <MenuItem value="impacto">Impacto Ambiental</MenuItem>
                     </Select>

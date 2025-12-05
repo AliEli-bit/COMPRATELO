@@ -12,7 +12,7 @@ const ProductosProveedor = () => {
   const navigate = useNavigate();
   const proveedorId = searchParams.get('proveedorId');
   const [proveedorInfo, setProveedorInfo] = useState(null);
-  
+
   // Usar el hook modificado pasando el proveedorId
   const {
     products,
@@ -45,17 +45,17 @@ const ProductosProveedor = () => {
   useEffect(() => {
     const fetchProveedorInfo = async () => {
       if (!proveedorId) return;
-      
+
       try {
         const token = localStorage.getItem("token");
         const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5003/api';
-        
+
         const response = await fetch(`${API_URL}/proveedores/${proveedorId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
-        
+
         if (response.ok) {
           const data = await response.json();
           setProveedorInfo(data);
@@ -147,7 +147,7 @@ const ProductosProveedor = () => {
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
+                  className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
                 >
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -160,7 +160,7 @@ const ProductosProveedor = () => {
                 <select
                   value={priceRange}
                   onChange={(e) => setPriceRange(e.target.value)}
-                  className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
+                  className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
                 >
                   {priceRanges.map((range) => (
                     <option key={range.id} value={range.id}>
@@ -183,14 +183,14 @@ const ProductosProveedor = () => {
           {/* Contenido Principal */}
           {loading ? (
             <div className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
             </div>
           ) : error ? (
             <div className="text-center text-red-500 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm p-8">
               <p className="text-xl mb-4">{error}</p>
-              <Button 
-                onClick={() => window.location.reload()} 
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white"
+              <Button
+                onClick={() => window.location.reload()}
+                className="bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white"
               >
                 Reintentar
               </Button>
@@ -212,16 +212,16 @@ const ProductosProveedor = () => {
               <div className="mb-6 text-sm text-gray-600">
                 Mostrando {products.length} productos de {proveedorInfo?.nombre || 'este proveedor'}
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {products.map((product) => {
                   const enCarrito = estaEnCarrito(product.id);
                   const cantidadEnCarrito = getCantidadEnCarrito(product.id);
-                  
+
                   return (
                     <div
                       key={product.id}
-                      className="bg-white/80 backdrop-blur-sm rounded-xl shadow-md hover:shadow-2xl hover:border-orange-400 border border-gray-100 transition-all duration-300 relative group overflow-hidden"
+                      className="bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 transition-all duration-300 relative group overflow-hidden"
                     >
                       {/* Imagen del producto */}
                       <div className="relative">
@@ -233,18 +233,17 @@ const ProductosProveedor = () => {
                             e.target.src = "https://via.placeholder.com/300x200?text=Sin+Imagen";
                           }}
                         />
-                        
+
                         {/* Botón de favoritos */}
                         <button
                           onClick={() => handleToggleFavorite(product)}
                           className="absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white transition-all duration-200"
                         >
                           <Heart
-                            className={`w-5 h-5 ${
-                              favorites.some(fav => fav.id === product.id)
-                                ? 'text-red-500 fill-current'
-                                : 'text-gray-400'
-                            }`}
+                            className={`w-5 h-5 ${favorites.some(fav => fav.id === product.id)
+                              ? 'text-red-500 fill-current'
+                              : 'text-gray-400'
+                              }`}
                           />
                         </button>
 
@@ -261,13 +260,13 @@ const ProductosProveedor = () => {
                         <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
                           {product.name}
                         </h3>
-                        
+
                         <p className="text-sm text-gray-600 mb-3 line-clamp-2">
                           {product.description}
                         </p>
 
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-xl font-bold text-orange-600">
+                          <span className="text-xl font-bold text-gray-900">
                             ${product.price}
                           </span>
                           <span className="text-sm text-gray-500">
@@ -303,7 +302,7 @@ const ProductosProveedor = () => {
                             <Button
                               onClick={() => handleAddToCartWithNotification(product)}
                               disabled={product.stock <= 0}
-                              className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
+                              className="w-full bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 disabled:cursor-not-allowed"
                             >
                               {product.stock > 0 ? (
                                 <>

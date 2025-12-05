@@ -9,10 +9,8 @@ export const useDashboard = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [stats, setStats] = useState({
-    totalFundaciones: 0,
     totalProveedores: 0,
     totalUsuarios: 0,
-    newFundaciones: 0,
     newProveedores: 0,
     newUsuarios: 0,
   });

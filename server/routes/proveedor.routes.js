@@ -10,7 +10,7 @@ import {
   eliminarImagenProveedor
 } from '../controllers/proveedor.controller.js';
 import auth from '../middlewares/auth.js';
-import { upload } from '../config/cloudinary.js';
+import { upload, uploadProveedor } from '../config/cloudinary.js';
 
 const router = express.Router();
 
@@ -23,7 +23,7 @@ router.put('/:id/estado', auth, actualizarEstadoProveedor);
 router.delete('/:id', auth, eliminarProveedor);
 
 // Rutas para imágenes de proveedores
-router.post('/:id/imagen', auth, upload.single('imagen'), subirImagenProveedor);
+router.post('/:id/imagen', auth, uploadProveedor.single('imagen'), subirImagenProveedor);
 router.delete('/:proveedorId/imagen/:publicId', auth, eliminarImagenProveedor);
 
 export default router;

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Producto from '../models/Producto.model.js';
 import Proveedor from '../models/Proveedor.model.js';
 import { cloudinary } from '../config/cloudinary.js';
@@ -6,7 +7,7 @@ import { upload } from '../config/cloudinary.js';
 // Crear un nuevo producto
 export const crearProducto = async (req, res) => {
   try {
-    const { nombre, descripcion, precio, unidad, stock, categoria, proveedor, fundaciones_asociadas } = req.body;
+    const { nombre, descripcion, precio, unidad, stock, categoria, proveedor } = req.body;
     let imagenes = [];
     if (req.file) {
       imagenes.push({
@@ -15,18 +16,8 @@ export const crearProducto = async (req, res) => {
       });
     }
     
-    // Obtener la fundación según el rol del usuario
-    let fundacion;
-    if (req.user.rol === 'fundacion') {
-      fundacion = req.user.entidadRelacionada;
-    } else if (req.user.rol === 'proveedor') {
-      // Si es proveedor, obtener su fundación asociada
-      const proveedorDoc = await Proveedor.findById(req.user.entidadRelacionada);
-      if (!proveedorDoc) {
-        return res.status(400).json({ message: 'Proveedor no encontrado' });
-      }
-      fundacion = proveedorDoc.fundacion;
-    } else {
+    // Solo proveedores pueden crear productos
+    if (req.user.rol !== 'proveedor' && req.user.rol !== 'admin') {
       return res.status(403).json({ message: 'No tiene permisos para crear productos' });
     }
 
@@ -48,15 +39,12 @@ export const crearProducto = async (req, res) => {
     // Si es proveedor, usar su ID como proveedor
     const proveedorId = req.user.rol === 'proveedor' ? req.user.entidadRelacionada : proveedor;
 
-    // Verificar que el proveedor existe y pertenece a la fundación
-    const proveedorExiste = await Proveedor.findOne({
-      _id: proveedorId,
-      fundacion: fundacion
-    });
+    // Verificar que el proveedor existe
+    const proveedorExiste = await Proveedor.findById(proveedorId);
 
     if (!proveedorExiste) {
       return res.status(400).json({ 
-        message: 'Proveedor no encontrado o no pertenece a la fundación' 
+        message: 'Proveedor no encontrado' 
       });
     }
 
@@ -74,8 +62,6 @@ export const crearProducto = async (req, res) => {
       stock: Number(stock),
       categoria,
       proveedor: proveedorId,
-      fundacion,
-      fundaciones_asociadas: fundaciones_asociadas || [],
       imagenes
     });
 
@@ -92,22 +78,21 @@ export const crearProducto = async (req, res) => {
   }
 };
 
-// Obtener todos los productos de una fundación
+// Obtener todos los productos de un proveedor
 export const obtenerProductos = async (req, res) => {
   try {
     console.log('Usuario:', req.user);
-    const fundacion = req.user?.entidadRelacionada;
     
-    if (!fundacion) {
-      console.log('No se encontró fundación asociada al usuario');
-      return res.status(200).json([]); // Devolver array vacío si no hay fundación
+    // Si es proveedor, solo mostrar sus productos
+    let query = {};
+    if (req.user?.rol === 'proveedor') {
+      query.proveedor = req.user.entidadRelacionada;
     }
 
     const { categoria, proveedor, estado } = req.query;
-    const query = { fundacion };
     
     if (categoria) query.categoria = categoria;
-    if (proveedor) query.proveedor = proveedor;
+    if (proveedor && req.user?.rol !== 'proveedor') query.proveedor = proveedor;
     if (estado) query.estado = estado;
 
     console.log('Consulta:', query);
@@ -123,7 +108,7 @@ export const obtenerProductos = async (req, res) => {
     res.set('Cache-Control', 'no-store');
     
     if (!productos || productos.length === 0) {
-      console.log('No se encontraron productos para la fundación');
+      console.log('No se encontraron productos');
       return res.status(200).json([]); // Devolver array vacío si no hay productos
     }
 
@@ -138,11 +123,14 @@ export const obtenerProductos = async (req, res) => {
 // Obtener un producto por ID
 export const obtenerProducto = async (req, res) => {
   try {
-    const fundacion = req.user.entidadRelacionada;
-    const producto = await Producto.findOne({
-      _id: req.params.id,
-      fundacion
-    }).populate('proveedor', 'nombre email');
+    let query = { _id: req.params.id };
+    
+    // Si es proveedor, solo puede ver sus productos
+    if (req.user?.rol === 'proveedor') {
+      query.proveedor = req.user.entidadRelacionada;
+    }
+    
+    const producto = await Producto.findOne(query).populate('proveedor', 'nombre email');
 
     if (!producto) {
       return res.status(404).json({ message: 'Producto no encontrado' });
@@ -157,33 +145,31 @@ export const obtenerProducto = async (req, res) => {
 // Actualizar un producto
 export const actualizarProducto = async (req, res) => {
   try {
-    const fundacion = req.user.entidadRelacionada;
-    const producto = await Producto.findOne({
-      _id: req.params.id,
-      fundacion
-    });
+    let query = { _id: req.params.id };
+    
+    // Si es proveedor, solo puede actualizar sus productos
+    if (req.user?.rol === 'proveedor') {
+      query.proveedor = req.user.entidadRelacionada;
+    }
+    
+    const producto = await Producto.findOne(query);
 
     if (!producto) {
       return res.status(404).json({ message: 'Producto no encontrado' });
     }
 
-    // Si se cambia el proveedor, verificar que pertenece a la fundación
+    // Si se cambia el proveedor, verificar que existe
     if (req.body.proveedor && req.body.proveedor !== producto.proveedor.toString()) {
-      const proveedorExiste = await Proveedor.findOne({
-        _id: req.body.proveedor,
-        fundacion
-      });
+      const proveedorExiste = await Proveedor.findById(req.body.proveedor);
 
       if (!proveedorExiste) {
-        return res.status(400).json({ message: 'Proveedor no encontrado o no pertenece a la fundación' });
+        return res.status(400).json({ message: 'Proveedor no encontrado' });
       }
     }
 
     // Actualizar campos
     Object.keys(req.body).forEach(key => {
-      if (key === 'fundaciones_asociadas') {
-        producto[key] = req.body[key] || [];
-      } else {
+      if (key !== '_id' && key !== '__v') {
         producto[key] = req.body[key];
       }
     });
@@ -206,14 +192,10 @@ export const eliminarProducto = async (req, res) => {
   try {
     let query = { _id: req.params.id };
 
-    // Permitir que fundaciones eliminen productos de su fundación
-    if (req.user.rol === 'fundacion') {
-      query.fundacion = req.user.entidadRelacionada;
-    }
-    // Permitir que proveedores eliminen productos que ellos crearon
-    else if (req.user.rol === 'proveedor') {
+    // Solo proveedores pueden eliminar sus productos, o admins
+    if (req.user.rol === 'proveedor') {
       query.proveedor = req.user.entidadRelacionada;
-    } else {
+    } else if (req.user.rol !== 'admin') {
       return res.status(403).json({ message: 'No tiene permisos para eliminar productos' });
     }
 
@@ -255,7 +237,6 @@ export const obtenerTodosProductosdef = async (req, res) => {
 
     const productos = await Producto.find(query)
       .populate('proveedor', 'nombre email tipoServicio')
-      .populate('fundacion', 'nombre') // Añadir fundación también
       .sort({ createdAt: -1 });
 
     console.log(`Productos encontrados: ${productos.length}`);

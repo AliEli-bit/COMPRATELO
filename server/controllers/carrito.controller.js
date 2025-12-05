@@ -2,6 +2,8 @@
 import Carrito from '../models/Carrito.model.js';
 import Producto from '../models/Producto.model.js';
 import Orden from '../models/Orden.model.js';
+import Wallet from '../models/Wallet.model.js';
+import PlanPago from '../models/PlanPago.model.js';
 import stripe from '../config/stripe.js';
 import mongoose from 'mongoose';
 
@@ -9,17 +11,17 @@ import mongoose from 'mongoose';
 export const obtenerCarrito = async (req, res) => {
   try {
     let carrito;
-    
+
     if (req.user) {
       // Usuario autenticado
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria'
       });
-      
+
       if (!carrito) {
         carrito = await Carrito.create({
           usuario: req.user._id,
@@ -32,15 +34,15 @@ export const obtenerCarrito = async (req, res) => {
       if (!sessionId) {
         return res.status(400).json({ message: 'Session ID requerido para usuarios no autenticados' });
       }
-      
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria'
       });
-      
+
       if (!carrito) {
         carrito = await Carrito.create({
           sessionId,
@@ -48,7 +50,7 @@ export const obtenerCarrito = async (req, res) => {
         });
       }
     }
-    
+
     res.json(carrito);
   } catch (error) {
     console.error('Error al obtener carrito:', error);
@@ -60,42 +62,42 @@ export const obtenerCarrito = async (req, res) => {
 export const agregarAlCarrito = async (req, res) => {
   try {
     const { productoId, cantidad = 1 } = req.body;
-    
+
     if (!productoId) {
       return res.status(400).json({ message: 'ID del producto es requerido' });
     }
-    
+
     if (cantidad <= 0) {
       return res.status(400).json({ message: 'La cantidad debe ser mayor a 0' });
     }
-    
+
     // Verificar que el producto existe y está activo
-    const producto = await Producto.findOne({ 
-      _id: productoId, 
-      estado: 'activo' 
+    const producto = await Producto.findOne({
+      _id: productoId,
+      estado: 'activo'
     });
-    
+
     if (!producto) {
       return res.status(404).json({ message: 'Producto no encontrado o no disponible' });
     }
-    
+
     // Verificar stock disponible
     if (producto.stock < cantidad) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         message: 'Stock insuficiente',
         stockDisponible: producto.stock
       });
     }
-    
+
     let carrito;
-    
+
     if (req.user) {
       // Usuario autenticado
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       });
-      
+
       if (!carrito) {
         carrito = new Carrito({
           usuario: req.user._id,
@@ -108,12 +110,12 @@ export const agregarAlCarrito = async (req, res) => {
       if (!sessionId) {
         return res.status(400).json({ message: 'Session ID requerido' });
       }
-      
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       });
-      
+
       if (!carrito) {
         carrito = new Carrito({
           sessionId,
@@ -121,16 +123,16 @@ export const agregarAlCarrito = async (req, res) => {
         });
       }
     }
-    
+
     // Verificar si el producto ya está en el carrito
-    const itemExistente = carrito.items.find(item => 
+    const itemExistente = carrito.items.find(item =>
       item.producto.toString() === productoId
     );
-    
+
     if (itemExistente) {
       const nuevaCantidad = itemExistente.cantidad + cantidad;
       if (producto.stock < nuevaCantidad) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: 'Stock insuficiente para la cantidad solicitada',
           stockDisponible: producto.stock,
           cantidadEnCarrito: itemExistente.cantidad
@@ -146,15 +148,15 @@ export const agregarAlCarrito = async (req, res) => {
         subtotal: cantidad * producto.precio
       });
     }
-    
+
     await carrito.save();
-    
+
     // Poblar los datos del producto para la respuesta
     await carrito.populate({
       path: 'items.producto',
       select: 'nombre precio imagenes stock categoria'
     });
-    
+
     res.json({
       message: 'Producto agregado al carrito',
       carrito
@@ -170,33 +172,33 @@ export const actualizarCantidadCarrito = async (req, res) => {
   try {
     const { productoId } = req.params;
     const { cantidad } = req.body;
-    
+
     if (cantidad < 0) {
       return res.status(400).json({ message: 'La cantidad no puede ser negativa' });
     }
-    
+
     let carrito;
-    
+
     if (req.user) {
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       });
     } else {
       const sessionId = req.headers['x-session-id'];
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       });
     }
-    
+
     if (!carrito) {
       return res.status(404).json({ message: 'Carrito no encontrado' });
     }
-    
+
     if (cantidad === 0) {
       // Eliminar producto del carrito
-      carrito.items = carrito.items.filter(item => 
+      carrito.items = carrito.items.filter(item =>
         item.producto.toString() !== productoId
       );
     } else {
@@ -205,18 +207,18 @@ export const actualizarCantidadCarrito = async (req, res) => {
       if (!producto) {
         return res.status(404).json({ message: 'Producto no encontrado' });
       }
-      
+
       if (producto.stock < cantidad) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: 'Stock insuficiente',
           stockDisponible: producto.stock
         });
       }
-      
-      const item = carrito.items.find(item => 
+
+      const item = carrito.items.find(item =>
         item.producto.toString() === productoId
       );
-      
+
       if (item) {
         item.cantidad = cantidad;
         item.precioUnitario = producto.precio;
@@ -224,14 +226,14 @@ export const actualizarCantidadCarrito = async (req, res) => {
         return res.status(404).json({ message: 'Producto no encontrado en el carrito' });
       }
     }
-    
+
     await carrito.save();
-    
+
     await carrito.populate({
       path: 'items.producto',
       select: 'nombre precio imagenes stock categoria'
     });
-    
+
     res.json({
       message: cantidad === 0 ? 'Producto eliminado del carrito' : 'Cantidad actualizada',
       carrito
@@ -246,42 +248,42 @@ export const actualizarCantidadCarrito = async (req, res) => {
 export const eliminarDelCarrito = async (req, res) => {
   try {
     const { productoId } = req.params;
-    
+
     let carrito;
-    
+
     if (req.user) {
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       });
     } else {
       const sessionId = req.headers['x-session-id'];
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       });
     }
-    
+
     if (!carrito) {
       return res.status(404).json({ message: 'Carrito no encontrado' });
     }
-    
-    const itemIndex = carrito.items.findIndex(item => 
+
+    const itemIndex = carrito.items.findIndex(item =>
       item.producto.toString() === productoId
     );
-    
+
     if (itemIndex === -1) {
       return res.status(404).json({ message: 'Producto no encontrado en el carrito' });
     }
-    
+
     carrito.items.splice(itemIndex, 1);
     await carrito.save();
-    
+
     await carrito.populate({
       path: 'items.producto',
       select: 'nombre precio imagenes stock categoria'
     });
-    
+
     res.json({
       message: 'Producto eliminado del carrito',
       carrito
@@ -296,26 +298,26 @@ export const eliminarDelCarrito = async (req, res) => {
 export const vaciarCarrito = async (req, res) => {
   try {
     let carrito;
-    
+
     if (req.user) {
-      carrito = await Carrito.findOne({ 
+      carrito = await Carrito.findOne({
         usuario: req.user._id,
       });
     } else {
       const sessionId = req.headers['x-session-id'];
-      carrito = await Carrito.findOne({ 
+      carrito = await Carrito.findOne({
         sessionId,
       });
     }
-    
+
     if (!carrito) {
       return res.status(404).json({ message: 'Carrito no encontrado' });
     }
-    
+
     carrito.items = [];
     carrito.total = 0;
     await carrito.save();
-    
+
     res.json({
       message: 'Carrito vaciado correctamente',
       carrito
@@ -330,31 +332,31 @@ export const vaciarCarrito = async (req, res) => {
 export const transferirCarrito = async (req, res) => {
   try {
     const { sessionId } = req.body;
-    
+
     if (!req.user) {
       return res.status(401).json({ message: 'Usuario no autenticado' });
     }
-    
+
     if (!sessionId) {
       return res.status(400).json({ message: 'Session ID requerido' });
     }
-    
+
     // Buscar carrito de sesión
-    const carritoSesion = await Carrito.findOne({ 
-      sessionId, 
-      estado: 'activo' 
+    const carritoSesion = await Carrito.findOne({
+      sessionId,
+      estado: 'activo'
     });
-    
+
     if (!carritoSesion || carritoSesion.items.length === 0) {
       return res.status(404).json({ message: 'No hay carrito de sesión para transferir' });
     }
-    
+
     // Buscar carrito del usuario autenticado
-    let carritoUsuario = await Carrito.findOne({ 
-      usuario: req.user._id, 
-      estado: 'activo' 
+    let carritoUsuario = await Carrito.findOne({
+      usuario: req.user._id,
+      estado: 'activo'
     });
-    
+
     if (!carritoUsuario) {
       // Transferir directamente el carrito de sesión al usuario
       carritoSesion.usuario = req.user._id;
@@ -364,28 +366,28 @@ export const transferirCarrito = async (req, res) => {
     } else {
       // Fusionar carritos
       for (const itemSesion of carritoSesion.items) {
-        const itemExistente = carritoUsuario.items.find(item => 
+        const itemExistente = carritoUsuario.items.find(item =>
           item.producto.toString() === itemSesion.producto.toString()
         );
-        
+
         if (itemExistente) {
           itemExistente.cantidad += itemSesion.cantidad;
         } else {
           carritoUsuario.items.push(itemSesion);
         }
       }
-      
+
       await carritoUsuario.save();
-      
+
       // Eliminar carrito de sesión
       await carritoSesion.deleteOne();
     }
-    
+
     await carritoUsuario.populate({
       path: 'items.producto',
       select: 'nombre precio imagenes stock categoria'
     });
-    
+
     res.json({
       message: 'Carrito transferido correctamente',
       carrito: carritoUsuario
@@ -400,26 +402,26 @@ export const transferirCarrito = async (req, res) => {
 export const obtenerResumenCarrito = async (req, res) => {
   try {
     let carrito;
-    
+
     if (req.user) {
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria'
       });
     } else {
       const sessionId = req.headers['x-session-id'];
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria'
       });
     }
-    
+
     if (!carrito) {
       return res.json({
         cantidadItems: 0,
@@ -427,7 +429,7 @@ export const obtenerResumenCarrito = async (req, res) => {
         items: []
       });
     }
-    
+
     const resumen = {
       cantidadItems: carrito.items.reduce((total, item) => total + item.cantidad, 0),
       total: carrito.total,
@@ -438,7 +440,7 @@ export const obtenerResumenCarrito = async (req, res) => {
         subtotal: item.subtotal
       }))
     };
-    
+
     res.json(resumen);
   } catch (error) {
     console.error('Error al obtener resumen del carrito:', error);
@@ -450,14 +452,24 @@ export const obtenerResumenCarrito = async (req, res) => {
 
 export const crearPaymentIntent = async (req, res) => {
   try {
+    console.log('\n========================================');
+    console.log('🛒 INICIANDO CREACIÓN DE PAGO');
+    console.log('========================================');
+    console.log('Usuario autenticado:', req.user ? 'SÍ' : 'NO');
+    if (req.user) {
+      console.log('Usuario ID:', req.user._id);
+      console.log('Usuario email:', req.user.email);
+    }
+
     const { direccionEnvio, datosContacto } = req.body;
-    
+
+
     // Obtener carrito del usuario
     let carrito;
     if (req.user) {
-      carrito = await Carrito.findOne({ 
-        usuario: req.user._id, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        usuario: req.user._id,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria proveedor'
@@ -467,28 +479,28 @@ export const crearPaymentIntent = async (req, res) => {
       if (!sessionId) {
         return res.status(400).json({ message: 'Session ID requerido para usuarios no autenticados' });
       }
-      carrito = await Carrito.findOne({ 
-        sessionId, 
-        estado: 'activo' 
+      carrito = await Carrito.findOne({
+        sessionId,
+        estado: 'activo'
       }).populate({
         path: 'items.producto',
         select: 'nombre precio imagenes stock categoria proveedor'
       });
     }
-    
+
     if (!carrito || carrito.items.length === 0) {
       return res.status(400).json({ message: 'El carrito está vacío' });
     }
-    
+
     console.log('=== DEBUG CREACIÓN DE ORDEN ===');
     console.log('Items en carrito:', carrito.items.length);
-    
+
     // Verificar y preparar items con validación estricta
     const itemsValidados = [];
-    
+
     for (let i = 0; i < carrito.items.length; i++) {
       const item = carrito.items[i];
-      
+
       console.log(`\nItem ${i + 1}:`);
       console.log('  Producto:', item.producto.nombre);
       console.log('  Producto ID:', item.producto._id);
@@ -496,43 +508,43 @@ export const crearPaymentIntent = async (req, res) => {
       console.log('  Tipo proveedor:', typeof item.producto.proveedor);
       console.log('  Stock disponible:', item.producto.stock);
       console.log('  Cantidad solicitada:', item.cantidad);
-      
+
       // Validación 1: Producto debe tener proveedor
       if (!item.producto.proveedor) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: `El producto "${item.producto.nombre}" no tiene proveedor asignado`,
           producto: item.producto.nombre
         });
       }
-      
+
       // Validación 2: Stock suficiente
       if (item.producto.stock < item.cantidad) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: `Stock insuficiente para "${item.producto.nombre}"`,
           stockDisponible: item.producto.stock,
           cantidadSolicitada: item.cantidad
         });
       }
-      
+
       // Validación 3: Proveedor debe ser ObjectId válido
       let proveedorId = item.producto.proveedor;
-      
+
       if (typeof proveedorId === 'string') {
         if (!mongoose.Types.ObjectId.isValid(proveedorId)) {
-          return res.status(400).json({ 
+          return res.status(400).json({
             message: `ID de proveedor inválido para producto "${item.producto.nombre}": ${proveedorId}`
           });
         }
         proveedorId = new mongoose.Types.ObjectId(proveedorId);
       } else if (!mongoose.Types.ObjectId.isValid(proveedorId)) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: `Proveedor debe ser un ObjectId válido para producto "${item.producto.nombre}"`
         });
       }
-      
+
       console.log('  Proveedor final (ObjectId):', proveedorId);
       console.log('  Es ObjectId válido:', mongoose.Types.ObjectId.isValid(proveedorId));
-      
+
       // Crear item validado
       const itemValidado = {
         producto: new mongoose.Types.ObjectId(item.producto._id),
@@ -542,26 +554,88 @@ export const crearPaymentIntent = async (req, res) => {
         precioUnitario: item.precioUnitario,
         subtotal: item.subtotal
       };
-      
+
       itemsValidados.push(itemValidado);
     }
-    
+
     console.log('\nItems validados:', itemsValidados.length);
     console.log('Todos los proveedores:');
     itemsValidados.forEach((item, index) => {
       console.log(`  Item ${index + 1} - Proveedor: ${item.proveedor} (${typeof item.proveedor})`);
     });
-    
-    // Calcular totales
+
+    // Calcular totales (sin costo de envío)
     const subtotal = carrito.total;
     const impuestos = subtotal * 0.16;
-    const envio = subtotal > 500 ? 0 : 50;
-    const total = subtotal + impuestos + envio;
-    
-    // Crear Payment Intent en Stripe
+    const envio = 0; // Sin costo de envío
+    const total = subtotal + impuestos;
+
+    // Calcular comisiones de monetización (MDR - Merchant Discount Rate)
+    const TASA_COMISION_TIENDA = 0.05; // 5% por defecto para MVP
+    const platform_fee = total * TASA_COMISION_TIENDA; // Comisión de CrediLink
+    const store_payout = total - platform_fee; // Pago neto a la tienda
+
+    // Redondear a 2 decimales para evitar problemas de precisión
+    const platform_fee_rounded = Math.round(platform_fee * 100) / 100;
+    const store_payout_rounded = Math.round(store_payout * 100) / 100;
+
+    // Verificar si el usuario tiene crédito activo para ofrecer financiamiento
+    let hasActiveCredit = false;
+    let pagoInicial = total; // Por defecto paga el 100%
+    let montoFinanciado = 0;
+    let usarFinanciamiento = false;
+
+    console.log('\n=== VERIFICACIÓN DE FINANCIAMIENTO ===');
+    console.log('Usuario ID:', req.user?._id);
+    console.log('Total de la compra:', total);
+
+    if (req.user && req.user._id) {
+      const wallet = await Wallet.findOne({ usuario: req.user._id });
+      console.log('Wallet encontrada:', wallet ? 'SÍ' : 'NO');
+
+      if (wallet) {
+        console.log('Estado del crédito:', wallet.credit_status);
+        console.log('Saldo disponible:', wallet.saldoDisponible);
+        console.log('Límite de crédito:', wallet.limiteCredito);
+      }
+
+      if (wallet && wallet.credit_status === 'ACTIVE') {
+        hasActiveCredit = true;
+        // Calcular financiamiento: usuario paga 30%, CrediLink financia 70%
+        const TASA_PAGO_INICIAL = 0.30; // 30%
+        pagoInicial = Math.round((total * TASA_PAGO_INICIAL) * 100) / 100;
+        montoFinanciado = Math.round((total - pagoInicial) * 100) / 100;
+        usarFinanciamiento = true;
+
+        console.log('✅ Financiamiento ACTIVADO');
+        console.log('  - Pago inicial (30%):', pagoInicial);
+        console.log('  - Monto a financiar (70%):', montoFinanciado);
+        console.log('  - Saldo disponible en wallet:', wallet.saldoDisponible);
+
+        // Validar que tenga saldo suficiente para el 70%
+        if (wallet.saldoDisponible < montoFinanciado) {
+          console.log('❌ ERROR: Saldo insuficiente');
+          return res.status(400).json({
+            message: `No tienes saldo suficiente. Necesitas $${montoFinanciado.toFixed(2)} pero solo tienes $${wallet.saldoDisponible.toFixed(2)} disponible.`,
+            saldoDisponible: wallet.saldoDisponible,
+            montoRequerido: montoFinanciado
+          });
+        }
+        console.log('✅ Saldo suficiente para financiamiento');
+      } else {
+        console.log('❌ Financiamiento NO disponible (wallet inactiva o no existe)');
+      }
+    } else {
+      console.log('❌ Usuario no autenticado');
+    }
+    console.log('=== FIN VERIFICACIÓN ===\n');
+
+    // Crear Payment Intent en Stripe (solo el 30% si tiene crédito activo)
+    const montoAPagar = usarFinanciamiento ? pagoInicial : total;
+
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(total * 100),
-      currency: 'mxn',
+      amount: Math.round(montoAPagar * 100),
+      currency: 'usd', // Cambiado a USD para cumplir con el mínimo de Stripe
       metadata: {
         carritoId: carrito._id.toString(),
         usuarioId: req.user ? req.user._id.toString() : 'invitado',
@@ -574,10 +648,10 @@ export const crearPaymentIntent = async (req, res) => {
         })))
       }
     });
-    
+
     console.log('\nCreando orden con items:', itemsValidados.length);
-    
-    // Crear orden con items validados
+
+    // Crear orden con items validados incluyendo campos de monetización y financiamiento
     const orden = await Orden.create({
       numeroOrden: `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       usuario: req.user ? new mongoose.Types.ObjectId(req.user._id) : null,
@@ -586,6 +660,19 @@ export const crearPaymentIntent = async (req, res) => {
       impuestos,
       envio,
       total,
+      // Campos de monetización
+      commission_rate: TASA_COMISION_TIENDA,
+      platform_fee: platform_fee_rounded, // Ganancia de CrediLink (5% del total)
+      store_payout: store_payout_rounded, // Pago neto a la tienda (95% del total)
+      // Campos de financiamiento
+      financiamiento: {
+        activo: usarFinanciamiento,
+        tasa_pago_inicial: usarFinanciamiento ? 0.30 : 1.0,
+        pago_inicial: pagoInicial,
+        pago_inicial_pagado: false,
+        monto_financiado: montoFinanciado,
+        monto_financiado_descontado: false
+      },
       direccionEnvio: {
         ...direccionEnvio,
         coordenadas: {
@@ -601,12 +688,23 @@ export const crearPaymentIntent = async (req, res) => {
       estadoPago: 'pendiente',
       estadoEnvio: 'pendiente'
     });
-    
+
     console.log('Orden creada exitosamente:');
     console.log('  ID:', orden._id);
     console.log('  Número:', orden.numeroOrden);
     console.log('  Items guardados:', orden.items.length);
-    
+    console.log('  Total:', orden.total);
+    console.log('  Comisión CrediLink (platform_fee):', orden.platform_fee);
+    console.log('  Pago a tienda (store_payout):', orden.store_payout);
+    console.log('  Tasa de comisión:', (orden.commission_rate * 100).toFixed(2) + '%');
+    if (orden.financiamiento.activo) {
+      console.log('  Financiamiento activo: SÍ');
+      console.log('  Pago inicial (30%):', orden.financiamiento.pago_inicial);
+      console.log('  Monto financiado (70%):', orden.financiamiento.monto_financiado);
+    } else {
+      console.log('  Financiamiento activo: NO (pago completo)');
+    }
+
     // Verificar que se guardó correctamente
     orden.items.forEach((item, index) => {
       console.log(`  Item guardado ${index + 1}:`);
@@ -614,13 +712,13 @@ export const crearPaymentIntent = async (req, res) => {
       console.log(`    Proveedor: ${item.proveedor} (${typeof item.proveedor})`);
       console.log(`    Es ObjectId: ${mongoose.Types.ObjectId.isValid(item.proveedor)}`);
     });
-    
+
     // Actualizar estado del carrito
     carrito.estado = 'procesando';
     await carrito.save();
-    
+
     console.log('=== FIN DEBUG CREACIÓN ===\n');
-    
+
     res.json({
       clientSecret: paymentIntent.client_secret,
       ordenId: orden._id,
@@ -630,13 +728,27 @@ export const crearPaymentIntent = async (req, res) => {
         impuestos,
         envio,
         total
+      },
+      monetizacion: {
+        commission_rate: TASA_COMISION_TIENDA,
+        platform_fee: platform_fee_rounded,
+        store_payout: store_payout_rounded
+      },
+      financiamiento: {
+        activo: usarFinanciamiento,
+        pago_inicial: pagoInicial,
+        monto_financiado: montoFinanciado,
+        monto_total: total,
+        mensaje: usarFinanciamiento
+          ? `Paga solo $${pagoInicial.toFixed(2)} ahora (30%) y el resto (70%) se financia automáticamente con tu crédito CrediLink.`
+          : 'Pago completo'
       }
     });
-    
+
   } catch (error) {
     console.error('Error al crear payment intent:', error);
     console.error('Stack:', error.stack);
-    res.status(500).json({ 
+    res.status(500).json({
       message: error.message,
       details: error.name === 'ValidationError' ? error.errors : undefined
     });
@@ -647,28 +759,35 @@ export const crearPaymentIntent = async (req, res) => {
 export const confirmarPago = async (req, res) => {
   try {
     const { ordenId, paymentIntentId } = req.body;
-    
+
     // Verificar el estado del pago en Stripe
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
-    
+
+    console.log('\n🔍 PaymentIntent recuperado de Stripe:');
+    console.log('ID:', paymentIntent.id);
+    console.log('Status:', paymentIntent.status);
+    console.log('Amount:', paymentIntent.amount);
+    console.log('Amount Received:', paymentIntent.amount_received);
+    console.log('Currency:', paymentIntent.currency);
+
     if (paymentIntent.status !== 'succeeded') {
-      return res.status(400).json({ 
+      return res.status(400).json({
         message: 'El pago no se ha completado',
-        estado: paymentIntent.status 
+        estado: paymentIntent.status
       });
     }
-    
+
     // Buscar la orden
     const orden = await Orden.findById(ordenId);
     if (!orden) {
       return res.status(404).json({ message: 'Orden no encontrada' });
     }
-    
+
     // Actualizar orden
     orden.estadoPago = 'completado';
     orden.fechaPago = new Date();
     orden.stripeChargeId = paymentIntent.latest_charge;
-    
+
     // Obtener detalles del método de pago
     if (paymentIntent.payment_method) {
       const paymentMethod = await stripe.paymentMethods.retrieve(
@@ -682,9 +801,9 @@ export const confirmarPago = async (req, res) => {
         };
       }
     }
-    
+
     await orden.save();
-    
+
     // Actualizar stock de productos
     for (const item of orden.items) {
       await Producto.findByIdAndUpdate(
@@ -692,7 +811,121 @@ export const confirmarPago = async (req, res) => {
         { $inc: { stock: -item.cantidad } }
       );
     }
-    
+
+    console.log('\n=== CONFIRMACIÓN DE PAGO ===');
+    console.log('Orden ID:', orden._id);
+    console.log('Estado de pago actualizado a:', orden.estadoPago);
+    console.log('Financiamiento activo:', orden.financiamiento?.activo);
+    console.log('Monto financiado descontado:', orden.financiamiento?.monto_financiado_descontado);
+
+    // 💰 REGISTRAR EL PAGO EN TESORERÍA (SIEMPRE, independiente del financiamiento)
+    const { registrarMovimientoTesoreria } = await import('./tesoreria.controller.js');
+    const montoPagadoStripe = paymentIntent.amount_received / 100; // Convertir de centavos a dólares
+
+    console.log('\n💰 REGISTRANDO PAGO EN TESORERÍA');
+    console.log('PaymentIntent ID:', paymentIntent.id);
+    console.log('Amount received (centavos):', paymentIntent.amount_received);
+    console.log('Amount received (dólares):', montoPagadoStripe);
+    console.log('Orden número:', orden.numeroOrden);
+
+    try {
+      await registrarMovimientoTesoreria(
+        'ingreso',
+        montoPagadoStripe,
+        orden.financiamiento?.activo
+          ? `Pago Inicial (30%) - Orden ${orden.numeroOrden}`
+          : `Pago a Tienda - Orden ${orden.numeroOrden}`,
+        orden._id.toString(),
+        req.user?.email || 'Cliente'
+      );
+      console.log(`✅ Pago de $${montoPagadoStripe.toFixed(2)} registrado en Tesorería CrediLink`);
+    } catch (tesoreriaError) {
+      console.error('❌ Error al registrar en Tesorería:', tesoreriaError);
+      console.error('Stack:', tesoreriaError.stack);
+      // No detenemos el proceso si falla el registro en tesorería
+    }
+
+    // Manejar financiamiento: Si el usuario pagó solo el 30%, financiar el 70% restante
+    if (orden.financiamiento && orden.financiamiento.activo && !orden.financiamiento.monto_financiado_descontado) {
+      console.log('\n🔄 Procesando financiamiento del 70%...');
+      // Marcar que el pago inicial fue pagado
+      orden.financiamiento.pago_inicial_pagado = true;
+
+      // Descontar el 70% restante de la wallet del usuario
+      if (req.user && req.user._id) {
+        const wallet = await Wallet.findOne({ usuario: req.user._id });
+        console.log('Wallet encontrada:', wallet ? 'SÍ' : 'NO');
+
+        if (wallet && wallet.credit_status === 'ACTIVE') {
+          const montoFinanciado = orden.financiamiento.monto_financiado;
+          console.log('Monto a financiar (70%):', montoFinanciado);
+          console.log('Saldo disponible antes:', wallet.saldoDisponible);
+
+          // Validar que tenga saldo suficiente para el financiamiento
+          if (wallet.saldoDisponible >= montoFinanciado) {
+            wallet.saldoDisponible = wallet.saldoDisponible - montoFinanciado;
+            wallet.fechaActualizacion = new Date();
+            await wallet.save();
+
+            console.log(`✅ Financiamiento aplicado exitosamente:`);
+            console.log(`  - Pago inicial (30%): $${orden.financiamiento.pago_inicial}`);
+            console.log(`  - Monto financiado (70%): $${montoFinanciado}`);
+            console.log(`  - Saldo disponible después: $${wallet.saldoDisponible}`);
+
+            // Generar plan de pagos para el monto financiado
+            try {
+              const planPago = await PlanPago.generarPlan(
+                req.user._id,
+                orden._id,
+                orden.total,
+                montoFinanciado,
+                3 // 3 cuotas mensuales
+              );
+
+              console.log(`\n💳 Plan de Pagos Generado:`);
+              console.log(`  - ID del Plan: ${planPago._id}`);
+              console.log(`  - Número de cuotas: ${planPago.numeroCuotas}`);
+              console.log(`  - Cuotas:`);
+              planPago.cuotas.forEach((cuota, index) => {
+                console.log(`    ${index + 1}. $${cuota.monto.toFixed(2)} - Vence: ${cuota.fechaVencimiento.toLocaleDateString()}`);
+              });
+            } catch (planError) {
+              console.error('❌ Error al generar plan de pagos:', planError);
+              // No detenemos el proceso si falla la generación del plan
+            }
+          } else {
+            console.error(`❌ Error: Usuario ${req.user._id} no tiene saldo suficiente para financiar $${montoFinanciado}`);
+            console.error(`   Saldo disponible: $${wallet.saldoDisponible}`);
+            // En este punto el pago del 30% ya fue exitoso, pero no podemos financiar
+            // Esto no debería pasar porque validamos antes de crear la orden
+          }
+        } else {
+          console.error('❌ Wallet no encontrada o inactiva');
+        }
+      } else {
+        console.error('❌ Usuario no autenticado');
+      }
+      await orden.save();
+      console.log('Orden actualizada con estado de financiamiento');
+    } else if (!orden.financiamiento || !orden.financiamiento.activo) {
+      // Si no tiene financiamiento, descontar el total completo de la wallet (comportamiento anterior)
+      if (req.user && req.user._id) {
+        const wallet = await Wallet.findOne({ usuario: req.user._id });
+
+        if (wallet && wallet.credit_status === 'ACTIVE') {
+          // Validar que tenga saldo suficiente
+          if (wallet.saldoDisponible >= orden.total) {
+            wallet.saldoDisponible = wallet.saldoDisponible - orden.total;
+            wallet.fechaActualizacion = new Date();
+            await wallet.save();
+            console.log(`Saldo descontado (pago completo): ${orden.total}. Nuevo saldo disponible: ${wallet.saldoDisponible}`);
+          } else {
+            console.warn(`Usuario ${req.user._id} intentó comprar ${orden.total} pero solo tiene ${wallet.saldoDisponible} disponible`);
+          }
+        }
+      }
+    }
+
     // Vaciar el carrito
     const carrito = await Carrito.findOne({
       $or: [
@@ -700,14 +933,14 @@ export const confirmarPago = async (req, res) => {
         { _id: paymentIntent.metadata.carritoId }
       ]
     });
-    
+
     if (carrito) {
       carrito.items = [];
       carrito.total = 0;
       carrito.estado = 'completado';
       await carrito.save();
     }
-    
+
     res.json({
       message: 'Pago confirmado exitosamente',
       orden: {
@@ -726,6 +959,7 @@ export const confirmarPago = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 // Webhook Stripe con clave directa (no recomendado para producción)
 export const webhookStripe = async (req, res) => {
@@ -756,8 +990,50 @@ export const webhookStripe = async (req, res) => {
           orden.stripeChargeId = paymentIntent.latest_charge;
           await orden.save();
 
+          // Actualizar stock de productos
           for (const item of orden.items) {
             await Producto.findByIdAndUpdate(item.producto, { $inc: { stock: -item.cantidad } });
+          }
+
+          // Manejar financiamiento en el webhook
+          if (orden.financiamiento && orden.financiamiento.activo && !orden.financiamiento.monto_financiado_descontado) {
+            orden.financiamiento.pago_inicial_pagado = true;
+
+            if (orden.usuario) {
+              const wallet = await Wallet.findOne({ usuario: orden.usuario });
+
+              if (wallet && wallet.credit_status === 'ACTIVE') {
+                const montoFinanciado = orden.financiamiento.monto_financiado;
+
+                if (wallet.saldoDisponible >= montoFinanciado) {
+                  wallet.saldoDisponible = wallet.saldoDisponible - montoFinanciado;
+                  wallet.fechaActualizacion = new Date();
+                  await wallet.save();
+
+                  orden.financiamiento.monto_financiado_descontado = true;
+                  console.log(`[Webhook] ✅ Financiamiento aplicado: $${montoFinanciado} descontado. Nuevo saldo: $${wallet.saldoDisponible}`);
+                } else {
+                  console.error(`[Webhook] ❌ Error: No hay saldo suficiente para financiar $${montoFinanciado}`);
+                }
+              }
+            }
+            await orden.save();
+          } else if (!orden.financiamiento || !orden.financiamiento.activo) {
+            // Comportamiento anterior: descontar total si no hay financiamiento
+            if (orden.usuario) {
+              const wallet = await Wallet.findOne({ usuario: orden.usuario });
+
+              if (wallet && wallet.credit_status === 'ACTIVE') {
+                if (wallet.saldoDisponible >= orden.total) {
+                  wallet.saldoDisponible = wallet.saldoDisponible - orden.total;
+                  wallet.fechaActualizacion = new Date();
+                  await wallet.save();
+                  console.log(`[Webhook] Saldo descontado (pago completo): ${orden.total}. Nuevo saldo: ${wallet.saldoDisponible}`);
+                } else {
+                  console.warn(`[Webhook] Usuario ${orden.usuario} no tiene saldo suficiente para $${orden.total}`);
+                }
+              }
+            }
           }
         }
         break;
