@@ -4,7 +4,7 @@ export const config = {
     // Para desarrollo local: 'http://localhost:5003/api'
     // Para dispositivo físico iOS: Usa la IP de tu Mac
     // Para producción: 'https://tu-dominio.com/api'
-    API_URL: 'http://192.168.0.13:5003/api', // IP actualizada según logs de Expo
+    API_URL: 'http://192.168.0.14:5003/api', // IP actualizada según ifconfig
 
     // Timeout para las peticiones (en milisegundos)
     // Aumentado a 30s para peticiones de Stripe que pueden tardar más

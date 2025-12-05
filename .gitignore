@@ -1,10 +1,14 @@
-# Dependencies
+ # Dependencies
 node_modules/
 /.pnp
 .pnp.js
 
 # Testing
 /coverage
+test-results/
+playwright-report/
+*.lcov
+.nyc_output/
 
 # Production
 /build
@@ -26,4 +30,4 @@ yarn-error.log*
 .idea/
 .vscode/
 *.swp
-*.swo 
+*.swo

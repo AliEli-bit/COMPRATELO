@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     logo: {
         width: 64,
         height: 64,
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: '#6366F1',
+        color: '#1f2937',
         textAlign: 'center',
         marginBottom: 8,
     },
@@ -358,10 +358,10 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         fontSize: 15,
-        color: '#6366F1',
+        color: '#1f2937',
     },
     button: {
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         borderRadius: 12,
         height: 48,
         flexDirection: 'row',
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     },
     footerLink: {
         fontSize: 14,
-        color: '#6366F1',
+        color: '#1f2937',
         fontWeight: '600',
     },
 });

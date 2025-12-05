@@ -48,6 +48,7 @@ const carritoSchema = new mongoose.Schema({
   },
   sessionId: {
     type: String, // Para usuarios no autenticados
+    index: true,
     sparse: true
   }
 }, {
@@ -55,24 +56,24 @@ const carritoSchema = new mongoose.Schema({
 });
 
 // Middleware para calcular totales antes de guardar
-carritoSchema.pre('save', function(next) {
+carritoSchema.pre('save', function (next) {
   // Calcular subtotales de cada item
   this.items.forEach(item => {
     item.subtotal = item.cantidad * item.precioUnitario;
   });
-  
+
   // Calcular total del carrito
   this.total = this.items.reduce((total, item) => total + item.subtotal, 0);
-  
+
   next();
 });
 
 // Método para agregar producto al carrito
-carritoSchema.methods.agregarProducto = function(producto, cantidad = 1) {
-  const itemExistente = this.items.find(item => 
+carritoSchema.methods.agregarProducto = function (producto, cantidad = 1) {
+  const itemExistente = this.items.find(item =>
     item.producto.toString() === producto._id.toString()
   );
-  
+
   if (itemExistente) {
     itemExistente.cantidad += cantidad;
     itemExistente.precioUnitario = producto.precio;
@@ -84,40 +85,40 @@ carritoSchema.methods.agregarProducto = function(producto, cantidad = 1) {
       subtotal: cantidad * producto.precio
     });
   }
-  
+
   return this.save();
 };
 
 // Método para actualizar cantidad de un producto
-carritoSchema.methods.actualizarCantidad = function(productoId, nuevaCantidad) {
-  const item = this.items.find(item => 
+carritoSchema.methods.actualizarCantidad = function (productoId, nuevaCantidad) {
+  const item = this.items.find(item =>
     item.producto.toString() === productoId.toString()
   );
-  
+
   if (item) {
     if (nuevaCantidad <= 0) {
-      this.items = this.items.filter(item => 
+      this.items = this.items.filter(item =>
         item.producto.toString() !== productoId.toString()
       );
     } else {
       item.cantidad = nuevaCantidad;
     }
   }
-  
+
   return this.save();
 };
 
 // Método para eliminar producto del carrito
-carritoSchema.methods.eliminarProducto = function(productoId) {
-  this.items = this.items.filter(item => 
+carritoSchema.methods.eliminarProducto = function (productoId) {
+  this.items = this.items.filter(item =>
     item.producto.toString() !== productoId.toString()
   );
-  
+
   return this.save();
 };
 
 // Método para vaciar el carrito
-carritoSchema.methods.vaciarCarrito = function() {
+carritoSchema.methods.vaciarCarrito = function () {
   this.items = [];
   this.total = 0;
   return this.save();
@@ -125,7 +126,7 @@ carritoSchema.methods.vaciarCarrito = function() {
 
 // Índices para mejorar el rendimiento
 carritoSchema.index({ usuario: 1 });
-carritoSchema.index({ sessionId: 1 });
+// sessionId index defined inline with sparse: true
 carritoSchema.index({ estado: 1 });
 carritoSchema.index({ fechaExpiracion: 1 }, { expireAfterSeconds: 0 });
 

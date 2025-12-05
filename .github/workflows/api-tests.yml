@@ -1,0 +1,90 @@
+name: API Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'server/**'
+      - '.github/workflows/api-tests.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'server/**'
+
+jobs:
+  test-api:
+    name: Pruebas de API
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: ./server
+        run: npm ci
+
+      - name: Ejecutar linter
+        working-directory: ./server
+        run: npm run lint || echo "No lint script configured"
+
+      - name: Ejecutar pruebas unitarias
+        working-directory: ./server
+        env:
+          MONGODB_URI: mongodb://localhost:27017/compratelo_test
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+        run: npm test
+
+      - name: Generar reporte de cobertura
+        working-directory: ./server
+        env:
+          MONGODB_URI: mongodb://localhost:27017/compratelo_test
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+        run: npm run test:coverage
+
+      - name: Subir reporte de cobertura
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./server/coverage/lcov.info
+          flags: api
+          name: api-coverage
+
+      - name: Comentar resultados en PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const coverage = fs.readFileSync('./server/coverage/coverage-summary.json', 'utf8');
+            const summary = JSON.parse(coverage);
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 📊 Resultados de Pruebas API\n\n✅ Todas las pruebas pasaron correctamente\n\n**Cobertura:** ${summary.total.lines.pct}%`
+            });

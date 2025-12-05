@@ -20,7 +20,7 @@ const slides = [
         subtitle: 'Compra ahora, paga después sin complicaciones',
         icon: 'cart-outline',
         iconType: 'ionicons',
-        color: '#6366F1'
+        color: '#2C2C2C'
     },
     {
         id: '2',
@@ -28,7 +28,7 @@ const slides = [
         subtitle: 'Aprobación en minutos, sin papeleos ni trámites largos',
         icon: 'flash-outline',
         iconType: 'ionicons',
-        color: '#6366F1'
+        color: '#2C2C2C'
     },
     {
         id: '3',
@@ -36,7 +36,7 @@ const slides = [
         subtitle: 'Rastrea tus pedidos y pagos desde un solo lugar',
         icon: 'location-outline',
         iconType: 'ionicons',
-        color: '#6366F1'
+        color: '#2C2C2C'
     }
 ];
 
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     },
     activeDot: {
         width: 24,
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
     },
     inactiveDot: {
         width: 8,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         fontWeight: '700',
-        color: '#6366F1',
+        color: '#2C2C2C',
         textAlign: 'center',
         marginBottom: 16,
         letterSpacing: -0.5,
@@ -210,13 +210,13 @@ const styles = StyleSheet.create({
     signInText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#6366F1',
+        color: '#2C2C2C',
     },
     signUpButton: {
         flex: 1,
         paddingVertical: 16,
         borderRadius: 16,
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         alignItems: 'center',
         justifyContent: 'center',
     },

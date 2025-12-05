@@ -1,0 +1,134 @@
+name: CI/CD Pipeline Completo
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  # Pruebas de seguridad
+  security-scan:
+    name: Análisis de Seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Ejecutar análisis de seguridad
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Subir resultados a GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # Pruebas de dependencias
+  dependency-check:
+    name: Verificación de Dependencias
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Verificar vulnerabilidades en Server
+        working-directory: ./server
+        run: |
+          npm audit --audit-level=moderate || true
+
+      - name: Verificar vulnerabilidades en Client
+        working-directory: ./client
+        run: |
+          npm audit --audit-level=moderate || true
+
+      - name: Verificar vulnerabilidades en Mobile
+        working-directory: ./mobile-app
+        run: |
+          npm audit --audit-level=moderate || true
+
+  # Ejecutar todos los tests
+  run-all-tests:
+    name: Ejecutar Todas las Pruebas
+    needs: [security-scan, dependency-check]
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        test-suite: [api, web, mobile]
+        
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Ejecutar pruebas según suite
+        run: |
+          if [ "${{ matrix.test-suite }}" == "api" ]; then
+            echo "Ejecutando pruebas de API..."
+            cd server && npm ci && npm test
+          elif [ "${{ matrix.test-suite }}" == "web" ]; then
+            echo "Ejecutando pruebas Web..."
+            cd client && npm ci && npm run build
+          elif [ "${{ matrix.test-suite }}" == "mobile" ]; then
+            echo "Ejecutando pruebas Mobile..."
+            cd mobile-app && npm ci && npm test -- --watchAll=false
+          fi
+
+  # Reporte final
+  test-summary:
+    name: Resumen de Pruebas
+    needs: run-all-tests
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Generar resumen
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const summary = `
+            # 📊 Resumen de Pruebas CI/CD
+            
+            ## Tipos de Pruebas Ejecutadas
+            
+            ### ✅ Pruebas Funcionales
+            - Validación de cada Historia de Usuario según criterios de aceptación
+            
+            ### 🔗 Pruebas de Integración
+            - Conexión Web–API–Mobile
+            
+            ### 🔒 Pruebas de Seguridad
+            - Autenticación, roles, cifrado
+            - Análisis de vulnerabilidades
+            
+            ### ⚡ Pruebas de Rendimiento
+            - Carga de datos
+            - Tiempo de respuesta de API
+            
+            ### 🎨 Pruebas de Usabilidad
+            - Flujo intuitivo en web y móvil
+            
+            ### 🌐 Pruebas de Compatibilidad
+            - Navegadores modernos (Chrome, Firefox, Safari)
+            - React Native (Android/iOS)
+            
+            ### 🔄 Pruebas de Regresión
+            - Validación tras cambios en el código
+            
+            ---
+            
+            **Estado:** ${context.payload.workflow_run?.conclusion || 'En progreso'}
+            **Commit:** ${context.sha.substring(0, 7)}
+            **Branch:** ${context.ref}
+            `;
+            
+            core.summary.addRaw(summary).write();

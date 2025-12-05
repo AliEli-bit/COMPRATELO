@@ -278,7 +278,7 @@ export default function OrdersScreen({ navigation }) {
                                     <Text style={styles.sectionTitle}>Información de Entrega</Text>
                                     <View style={styles.deliveryCard}>
                                         <View style={styles.deliveryIconContainer}>
-                                            <MaterialCommunityIcons name="map-marker" size={32} color="#6366f1" />
+                                            <MaterialCommunityIcons name="map-marker" size={32} color="#2C2C2C" />
                                         </View>
                                         <View style={styles.deliveryInfo}>
                                             <Text style={styles.deliveryTitle}>Dirección de Entrega</Text>
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     headerIconContainer: {
         width: 32,
         height: 32,
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     trackButton: {
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#6366F1',
+        backgroundColor: '#2C2C2C',
         paddingHorizontal: 24,
         paddingVertical: 14,
         borderRadius: 10,
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
     deliveryIconContainer: {
         width: 48,
         height: 48,
-        backgroundColor: '#ede9fe',
+        backgroundColor: '#f1f5f9',
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',

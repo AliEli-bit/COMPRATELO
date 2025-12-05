@@ -132,10 +132,10 @@ const ordenSchema = new mongoose.Schema({
         type: [Number],
         required: true,
         validate: {
-          validator: function(v) {
-            return v.length === 2 && 
-                   v[0] >= -90 && v[0] <= 90 && 
-                   v[1] >= -180 && v[1] <= 180;
+          validator: function (v) {
+            return v.length === 2 &&
+              v[0] >= -90 && v[0] <= 90 &&
+              v[1] >= -180 && v[1] <= 180;
           },
           message: 'Las coordenadas deben ser [latitud, longitud] válidas'
         }
@@ -176,7 +176,7 @@ const ordenSchema = new mongoose.Schema({
 });
 
 // Generar número de orden único
-ordenSchema.pre('save', async function(next) {
+ordenSchema.pre('save', async function (next) {
   if (!this.numeroOrden) {
     const count = await mongoose.model('Orden').countDocuments();
     this.numeroOrden = `ORD-${Date.now()}-${count + 1}`;
@@ -186,7 +186,7 @@ ordenSchema.pre('save', async function(next) {
 
 // Índices para mejorar el rendimiento
 ordenSchema.index({ usuario: 1 });
-ordenSchema.index({ numeroOrden: 1 });
+// numeroOrden index created automatically by unique: true
 ordenSchema.index({ estadoPago: 1 });
 ordenSchema.index({ estadoEnvio: 1 });
 ordenSchema.index({ createdAt: -1 });
